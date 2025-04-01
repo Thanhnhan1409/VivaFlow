@@ -1,16 +1,17 @@
-import React, { useState } from 'react'
+import React from 'react'
 import './style.scss'
-import { IonIcon, IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/react'
-import CustomIonInput from '../../components/customInput'
+import { IonIcon } from '@ionic/react'
+import CustomIonInput from '../../components/custom-input'
 import { search } from 'ionicons/icons'
-import PlayListCardItem from '../../components/playList/CardItem'
-import CardSongItem from '../../components/song/cardSong'
+import PlayListCardItem from '../../components/play-list/CardItem'
+import CardSongItem from '../../components/song/card-song'
+// import { useHistory } from 'react-router'
 
-enum SegmentEnum {
-  Artist = "artist",
-  Album = "album",
-  Track = "track",
-}
+// enum SegmentEnum {
+//   Artist = "artist",
+//   Album = "album",
+//   Track = "track",
+// }
 
 const labelItems = [ 'Recnet', 'Top 50', 'Chill', 'R&B' ]
 

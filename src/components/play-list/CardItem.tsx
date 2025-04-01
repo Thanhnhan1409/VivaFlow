@@ -1,11 +1,10 @@
-import React from 'react'
-import Album_Cover from '../../assets/images/rose_album.jpg'
+import { RoseAlbum } from '../../assets'
 
 function PlayListCardItem() {
   return (
     <div className="flex flex-col gap-2 w-[208px] flex-shrink-0">
       <img
-        src={Album_Cover}
+        src={RoseAlbum}
         alt="album"
         width={208}
         height={208}

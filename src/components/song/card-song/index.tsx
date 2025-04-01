@@ -1,13 +1,18 @@
 import { IonIcon, IonItem, IonLabel, IonList, IonModal } from '@ionic/react'
 import React, { useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
-import Album_Cover from '../../../assets/images/rose_album.jpg'
+import PlaySongItemModal from '../play-song';
+import { RoseAlbum } from '../../../assets';
+
+// interface IProps {
+//   goToPlaySong?: (id: string) => void
+// }
 
 function DisplayItem() {
   return (
     <div className="flex gap-2 items-center">
       <img
-        src={Album_Cover}
+        src={RoseAlbum}
         alt=""
         width={50}
         height={50}
@@ -24,8 +29,8 @@ function DisplayItem() {
 }
 
 function CardSongItem() {
-
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpenSongPlayer, setIsOpenSongPlayer] = useState<boolean>(false);
 
   const actionButtons = [
     {
@@ -52,11 +57,22 @@ function CardSongItem() {
       action: "cancel",
     },
   ];
+  const handleCloseModal = () => {
+    setIsOpenSongPlayer(false);
+    console.log('close modal');
+    // console.log('close modal 2', isOpenSongPlayer);
+  }
   return (
-    <div className="p-2 flex items-center justify-between bg-[#D9D9D9]/30 rounded-lg">
+    <div className="p-2 flex items-center justify-between bg-[#D9D9D9]/30 rounded-lg" onClick={() => setIsOpenSongPlayer(true)}>
       <DisplayItem />
+      {isOpenSongPlayer && <PlaySongItemModal isOpen={isOpenSongPlayer} onClose={handleCloseModal} />}
       <div>
-        <IonIcon onClick={() => setIsOpen(true)} icon={ellipsisHorizontalOutline}></IonIcon>
+        <IonIcon
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsOpen(true);
+          }} icon={ellipsisHorizontalOutline}
+        />
         <IonModal
           isOpen={isOpen}
           onDidDismiss={() => setIsOpen(false)}

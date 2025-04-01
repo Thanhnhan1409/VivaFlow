@@ -1,10 +1,10 @@
 import React from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
-import { IonButton, IonButtons, IonInput } from '@ionic/react';
-import CustomIonInput from '../../../components/customInput';
+import { IonButton, IonButtons } from '@ionic/react';
+import CustomIonInput from '../../../components/custom-input';
 import { mainColor } from '../../../themes/constants';
-import CustomDivider from '../../../components/customDivider';
+import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
 
 function Register() {
@@ -12,7 +12,9 @@ function Register() {
   const handleClick = () => {
     history.push("/login")
   }
-  
+  const onSubmit = () => {
+    history.push('/home');
+  }
   return (
     <div className="container login-container">
       {/* <img src={bgAuth} alt="Background" className="bg-image" /> */}
@@ -30,7 +32,7 @@ function Register() {
             <CustomIonInput placeholder="Confirm your password" type="password" />
           </div>
           <div className="flex flex-col gap-3 justify-center">
-            <IonButtons slot="start">
+            <IonButtons slot="start" onClick={onSubmit}>
               <IonButton color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign up</IonButton>
             </IonButtons>
             <CustomDivider />

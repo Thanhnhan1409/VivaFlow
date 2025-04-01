@@ -1,6 +1,6 @@
-import { IonApp, setupIonicReact } from "@ionic/react";
+import { IonApp, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs, setupIonicReact } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
-import { Route } from "react-router";
+import { Redirect, Route } from "react-router";
 
 /* Core Ionic framework styles */
 import "@ionic/react/css/core.css";
@@ -21,44 +21,87 @@ import HomePage from './pages/home';
 import Login from './pages/auth/login/Login';
 import Register from './pages/auth/register';
 
-/* Ionic Theme variables */
 import "./themes/common.css";
-import PlaySongItem from "./components/song/playSong";
+import { library, playCircle, radio, search } from "ionicons/icons";
+import DisplaySong from "./components/song/display-song";
 
 setupIonicReact();
 
 function App() {
-
   return (
+    // <IonApp>
+    //   <IonReactRouter>
+    //     <Route
+    //       path="/login"
+    //       component={Login}
+    //     />
+    //     <Route
+    //       path="/register"
+    //       component={Register}
+    //     />
+    //     <Route
+    //       path="/home/artist/:artistId"
+    //       // component={ArtistPage}
+    //     />
+    //     <Route
+    //       path="/home/album/:albumId"
+    //       // component={AlbumDetail}
+    //     />
+    //     <Route
+    //       path="/song/:songID"
+    //       component={PlaySongItemModal}
+    //     />
+    //     <Route path="/home/search" />
+    //     <Route
+    //       path="/home"
+    //       component={HomePage}
+    //     />  
+    //   </IonReactRouter>
+    // </IonApp>
     <IonApp>
       <IonReactRouter>
-        <Route
-          path="/login"
-          component={Login}
-        />
-        <Route
-          path="/register"
-          component={Register}
-        />
-        <Route
-          path="/home/artist/:artistId"
-          // component={ArtistPage}
-        />
-        <Route
-          path="/home/album/:albumId"
-          // component={AlbumDetail}
-        />
-        <Route
-          path="/song/:songID"
-          component={PlaySongItem}
-        />
-        <Route path="/home/search" />
-        <Route
-          path="/home"
-          component={HomePage}
-        />  
+        <IonTabs>
+          <IonRouterOutlet>
+            <Redirect exact path="/" to="/home" />
+            {/*
+            Use the render method to reduce the number of renders your component will have due to a route change.
+
+            Use the component prop when your component depends on the RouterComponentProps passed in automatically.
+          */}
+            <Route path="/home" render={() => <HomePage />} exact={true} />
+            <Route path="/login" render={() => <Login />} exact={true} />
+            <Route path="/register" render={() => <Register />} exact={true} />
+            <Route path="/search" render={() => <HomePage />} exact={true} />
+          </IonRouterOutlet>
+          <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
+            <DisplaySong />
+          </div>
+        <IonIcon icon={playCircle} className="text-3xl cursor-pointer" />
+          <IonTabBar className="bg-black h-[70px]" slot="bottom">
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="home" href="/home">
+              <IonIcon icon={playCircle} />
+              <IonLabel>Listen now</IonLabel>
+            </IonTabButton>
+
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/login">
+              <IonIcon icon={radio} />
+              <IonLabel>Radio</IonLabel>
+            </IonTabButton>
+
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="library" href="/register">
+              <IonIcon icon={library} />
+              <IonLabel>Library</IonLabel>
+            </IonTabButton>
+
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="search" href="/search">
+              <IonIcon icon={search} />
+              <IonLabel>Search</IonLabel>
+            </IonTabButton>
+          </IonTabBar>
+        </IonTabs>
       </IonReactRouter>
     </IonApp>
+
   )
 }
 

@@ -1,15 +1,12 @@
 import { IonInput } from '@ionic/react'
-import React, { HTMLAttributes, forwardRef } from 'react'
+import { HTMLAttributes, forwardRef } from 'react'
 import { JSX } from "@ionic/core"
 import "./style.scss"
 
 type IonInputProps = JSX.IonInput &
     Omit<HTMLAttributes<HTMLIonInputElement>, "styles">
 
-export interface CustomIonInputProps extends IonInputProps {
-    // Define your props here if needed
-}
-const CustomIonInput = forwardRef<HTMLIonInputElement, CustomIonInputProps>(
+const CustomIonInput = forwardRef<HTMLIonInputElement, IonInputProps>(
   function (props, ref) {
       const { className } = props
 
