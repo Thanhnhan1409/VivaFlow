@@ -11,7 +11,7 @@ function DisplaySong() {
   return (
     <div className="relative flex justify-between items-center py-2 px-4 bg-[#D9D9D9]/45">
       <div className="flex items-center gap-3">
-        <img src={RoseAlbum} alt="album" width={70} height={70} className="absolute rounded-lg top-[-15px]" />
+        <img src={RoseAlbum} alt="album" width={70} height={70} className="absolute rounded-lg top-[-15px] w-[70px] h-[70px]" />
         <div className="flex flex-col pl-20 text-white">
           <span className="font-bold">Blueming</span>
           <span>IU</span>

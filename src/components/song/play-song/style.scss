@@ -1,6 +1,9 @@
 .song-container {
-  height: 100vh;
-  background: url('../../../assets//images/bg_song.png') no-repeat center center;
-  background-size: cover;
   overflow: hidden auto;
+}
+
+.swiper .swiper-slide {
+  .related-songs img {
+    width: 50px;
+  }
 }
