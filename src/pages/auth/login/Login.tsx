@@ -16,7 +16,7 @@ function Login() {
   }
   const onSubmit = () => {
     history.push('/home');
-  }
+  } 
   return (
     <div className="container login-container">
       {/* <img src={bgAuth} alt="Background" className="bg-image" /> */}

@@ -1,8 +1,8 @@
 import { IonIcon, IonItem, IonLabel, IonList, IonModal } from '@ionic/react'
 import React, { useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
-import PlaySongItemModal from '../play-song';
 import { RoseAlbum } from '../../../assets';
+import { useSongModalStore } from '../../../store/auth.store';
 
 // interface IProps {
 //   goToPlaySong?: (id: string) => void
@@ -18,8 +18,8 @@ function DisplayItem() {
         height={50}
         className="object-cover w-[50px] h-[50px] overflow-hidden rounded"
       />
-      <div>
-        <div>ONLY</div>
+      <div className="flex flex-col items-start justify-center w-3/4">
+        <div className="truncate w-full">There's Nothing Holdin' Me Back</div>
         <div className="text-sm text-grey">
           Artist
         </div>
@@ -30,7 +30,9 @@ function DisplayItem() {
 
 function CardSongItem() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [isOpenSongPlayer, setIsOpenSongPlayer] = useState<boolean>(false);
+  // const [isOpenSongPlayer, setIsOpenSongPlayer] = useState<boolean>(false);
+
+  const {isOpenSongModal, setIsOpenSongModal} = useSongModalStore()
 
   const actionButtons = [
     {
@@ -57,15 +59,16 @@ function CardSongItem() {
       action: "cancel",
     },
   ];
-  const handleCloseModal = () => {
-    setIsOpenSongPlayer(false);
-    console.log('close modal');
-    // console.log('close modal 2', isOpenSongPlayer);
+
+  const handleOpenModel = () => {
+    if(!isOpenSongModal) {
+      setIsOpenSongModal(true);
+    }
   }
   return (
-    <div className="p-2 flex items-center justify-between bg-[#D9D9D9]/30 rounded-lg" onClick={() => setIsOpenSongPlayer(true)}>
+    <div className="py-2 flex items-center justify-between text-white rounded-lg" onClick={handleOpenModel}>
+      {/* {isOpenSongPlayer && (<PlaySongItemModal isOpen={isOpenSongPlayer} onClose={handleCloseModal} />)} */}
       <DisplayItem />
-      {isOpenSongPlayer && <PlaySongItemModal isOpen={isOpenSongPlayer} onClose={handleCloseModal} />}
       <div>
         <IonIcon
           onClick={(e) => {

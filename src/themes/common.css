@@ -10,6 +10,16 @@
   padding-bottom: 85px;
 }
 
+.bg-image {
+  background: url('../assets/images/bg_song.png') no-repeat center center;
+  background-size: cover;
+}
+
+.bg-playlist-image {
+  background: url('../assets/images/bg_middle.png') no-repeat center center;
+  background-size: cover;
+}
+
 ion-modal {
   z-index: 9999 !important;
 }
@@ -20,4 +30,17 @@ ion-tab-bar {
 
 ::-webkit-scrollbar {
   display: none;
+}
+
+.ion-color.sc-ion-searchbar-ios-h .searchbar-input.sc-ion-searchbar-ios {
+  background-color: rgba(50, 50, 50, 0.5);
+}
+
+.searchbar-search-icon.sc-ion-searchbar-ios {
+  width: 1.15rem;
+  left: 0.5rem;
+}
+
+.searchbar-has-value.searchbar-should-show-clear.sc-ion-searchbar-ios-h .searchbar-input.sc-ion-searchbar-ios {
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
 }
