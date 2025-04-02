@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+.ion-router-outlet {
+  pointer-events: none;
+}
+
+.container {
+  padding: 0 21px;
+  color: #fff;
+  padding-bottom: 85px;
+}
+
+ion-modal {
+  z-index: 9999 !important;
+}
+
+ion-tab-bar {
+  z-index: 1000;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
