@@ -30,6 +30,7 @@ import DisplaySong from "./components/song/display-song";
 import PlaySongItemModal from "./components/song/play-song";
 import PlayListPage from "./pages/play-list";
 import LibraryPage from "./pages/library";
+import ArtistPage from "./pages/artist";
 
 setupIonicReact();
 
@@ -80,6 +81,7 @@ function App() {
             <Route path="/register" render={() => <Register />} exact={true} />
             <Route path="/library" render={() => <LibraryPage />} exact={true} />
             <Route path="/search" render={() => <HomePage />} exact={true} />
+            <Route path="/artist/:id" render={() => <ArtistPage />} exact={true} />
           </IonRouterOutlet>
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
             <DisplaySong />
@@ -101,7 +103,7 @@ function App() {
               <IonLabel>Library</IonLabel>
             </IonTabButton>
 
-            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="search" href="/search">
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="search" href="/artist/1">
               <IonIcon icon={search} />
               <IonLabel>Search</IonLabel>
             </IonTabButton>

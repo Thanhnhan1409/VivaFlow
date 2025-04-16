@@ -19,7 +19,7 @@ const labelItems = [ 'Recnet', 'Top 50', 'Chill', 'R&B' ]
 function HomePage() {
   // const [segment, setSegment] = useState<SegmentEnum>(SegmentEnum.Artist)
   return (
-    <div className="container home-container">
+    <div className="container bg-home-image home-container">
       {/* <CardSongItem /> */}
       <div className="flex flex-col gap-2">
         <p className="text-xl font-bold">Welcome back!</p>
