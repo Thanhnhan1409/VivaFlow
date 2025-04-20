@@ -1,7 +1,9 @@
-import { IonAvatar, IonIcon, IonImg, IonLabel, IonSearchbar, IonText } from '@ionic/react'
+import { IonAvatar, IonIcon, IonImg, IonLabel, IonText } from '@ionic/react'
 import { RoseAlbum } from '../../assets'  
-import { add, chevronBackOutline, playCircle, shareSocialOutline } from 'ionicons/icons'
+import { add, chevronBackOutline, playCircle, search, shareSocialOutline } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
+import CustomIonInput from '../../components/custom-input'
+import './style.scss'
 
 function PlayListPage() {
   const fakeData = {
@@ -14,20 +16,20 @@ function PlayListPage() {
     ]
   }
   return (
-    <div className="bg-playlist-image h-full container pb-[100px]">
-      <div className="bg-[#121212] text-white bg-playlist-image pt-4 h-full overflow-y-auto">
-        <div className="flex items-center bg-playlist-image h-[70px] fixed top-0 left-0 right-0 z-10 px-4 py-2">  
+    <div className="bg-home-image h-full container pb-[100px]">
+      <div className="bg-[#121212] text-white bg-home-image pt-4 h-full overflow-y-auto">
+        <div className="flex items-center bg-header h-[120px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
           <IonIcon icon={chevronBackOutline} className="text-xl" />
-          {/* <div className="relative">
+          <div className="relative pl-10">
             <IonIcon 
               icon={search} 
-              className="absolute z-10 top-1/2 left-3 text-[#A5A5A5] transform -translate-y-1/2" 
+              className="absolute z-10 top-1/2 left-14 text-[#A5A5A5] transform -translate-y-1/2" 
             />
             <CustomIonInput placeholder="Search for songs" className="pl-10" />
-          </div> */}
-          <IonSearchbar color={'dark'} value="Value" className="ion-search"></IonSearchbar>
+          </div>
+          {/* <IonSearchbar color={'dark'} value="Value" className="ion-search"></IonSearchbar> */}
         </div>
-        <div className="mt-15">
+        <div className="mt-25">
           <div className="w-full p-4 flex justify-center">
             <IonImg
               src={fakeData.image}

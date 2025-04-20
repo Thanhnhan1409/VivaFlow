@@ -70,7 +70,7 @@ const ProgressBar = ({
 
 function PlaySongItemModal() {
   const [isPlay, setIsPlay] = React.useState<boolean>(false);
-  const [isScrolled, ] = React.useState<boolean>(false);
+  // const [isScrolled, ] = React.useState<boolean>(false);
   const modalContentRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
@@ -135,7 +135,7 @@ function PlaySongItemModal() {
     <IonModal isOpen={isOpenSongModal} className="bg-[#D9D9D9]/30 rounded-t-3xl">
       <IonContent>
         <div
-          className="flex justify-between mb-4 z-10 mt-10 w-full fixed top-0 left-0 px-4 py-2 transition-all duration-300 text-white"
+          className="play-song-header flex justify-between mb-4 z-10 pt-12 w-full fixed top-0 left-0 right-0 px-4 pb-3 transition-all duration-300 text-white"
         >
           <IonIcon
             className="text-lg cursor-pointer"

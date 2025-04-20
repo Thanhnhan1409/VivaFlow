@@ -1,0 +1,19 @@
+ion-input.custom-ion-input {
+  border: none;
+  background-color: #433E48;
+  border-radius: 0.5rem;
+}
+
+ion-input.custom-ion-input .native-input {
+  padding-left: 40px;
+  &::placeholder {
+    font-size: 14px;
+    color: #A5A5A5;
+    font-weight: 500;
+    padding-left: 8px;
+  }
+}
+
+.bg-header {
+  background: url(../../assets/images/bg_home.png) no-repeat center top;
+}

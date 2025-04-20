@@ -5,7 +5,7 @@
 }
 
 .container {
-  padding: 0 21px;
+  padding: 0 20px;
   color: #fff;
   padding-bottom: 85px;
 }
@@ -17,6 +17,11 @@
 
 .bg-playlist-image {
   background: url('../assets/images/bg_middle.png') no-repeat center center;
+  background-size: cover;
+}
+
+.bg-home-image {
+  background: url('../assets/images/bg_home.png') no-repeat center center;
   background-size: cover;
 }
 
