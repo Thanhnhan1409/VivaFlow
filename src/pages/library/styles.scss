@@ -1,0 +1,14 @@
+.library-container {
+  .bg-image {
+    ion-input.custom-ion-input {
+      background-color: inherit;
+      border-bottom: 1px solid #ffff;
+  
+      &.has-focus {
+        background-color: inherit;
+        border: none;
+        border-bottom: 1px solid var(--ion-color-primary);
+      }
+    }
+  }
+}
