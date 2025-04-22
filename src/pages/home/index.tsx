@@ -6,6 +6,7 @@ import { search } from 'ionicons/icons'
 import PlayListCardItem from '../../components/play-list/CardItem'
 import CardSongItem from '../../components/song/card-song'
 import LibraryCard from '../../components/play-list/LibraryCard'
+import RecommendationCard from '../../components/song/RecommendationCard'
 // import { useHistory } from 'react-router'
 
 // enum SegmentEnum {
@@ -34,8 +35,12 @@ function HomePage() {
       </div>
       <div className="flex flex-col gap-2 items-start my-4">
         <IonLabel>Recommendation stations</IonLabel>
-        <div>
-          <LibraryCard />
+        <div className="flex items-start overflow-x-auto gap-4 w-full flex-nowrap py-4">
+          {
+            Array.from({ length: 10 }).map((_, index) => (
+              <RecommendationCard key={index} />
+            ))
+          }
         </div>
       </div>
       <div>

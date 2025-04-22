@@ -4,6 +4,8 @@ import { add, chevronBackOutline, playCircle, search, shareSocialOutline } from 
 import CardSongItem from '../../components/song/card-song'
 import CustomIonInput from '../../components/custom-input'
 import './style.scss'
+import { OverlayEventDetail } from '@ionic/react/dist/types/components/react-component-lib/interfaces'
+import { useRef, useState } from 'react'
 
 function PlayListPage() {
   const fakeData = {
@@ -15,6 +17,7 @@ function PlayListPage() {
       { title: 'Song 3', artist: 'Artist 3' },
     ]
   }
+  
   return (
     <div className="bg-home-image h-full container pb-[100px]">
       <div className="bg-[#121212] text-white bg-home-image pt-4 h-full overflow-y-auto">
@@ -82,7 +85,7 @@ function PlayListPage() {
             }
           </div>
         </div>
-      </div> 
+      </div>
     </div>
   )
 }
