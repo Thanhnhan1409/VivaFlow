@@ -1,10 +1,9 @@
-import { IonAvatar, IonButton, IonIcon, IonLabel, IonButtons, IonContent, IonHeader, IonInput, IonItem, IonModal, IonTitle, IonToolbar, IonList } from '@ionic/react'
+import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal } from '@ionic/react'
 import { addOutline, closeOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
 import { RoseAlbum } from '../../assets'
 import LibraryCard from '../../components/play-list/LibraryCard'
-import ArtitsCard from '../../components/artist/ArtistCard'
-import { useRef, useState } from 'react'
-import { OverlayEventDetail } from '@ionic/react/dist/types/components/react-component-lib/interfaces'
+import ArtistCard from '../../components/artist/ArtistCard'
+import { useRef } from 'react'
 import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
 
@@ -49,7 +48,7 @@ function LibraryPage() {
           <div className="flex flex-col gap-2 mt-4">
             {
               Array.from({ length: 3 }, (_, index) => (
-                <ArtitsCard key={index} />
+                <ArtistCard key={index} />
               ))
             }
           </div>

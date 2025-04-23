@@ -31,6 +31,7 @@ import PlaySongItemModal from "./components/song/play-song";
 import PlayListPage from "./pages/play-list";
 import LibraryPage from "./pages/library";
 import ArtistPage from "./pages/artist";
+import UserProfile from "./pages/profile";
 
 setupIonicReact();
 
@@ -81,6 +82,7 @@ function App() {
             <Route path="/register" render={() => <Register />} exact={true} />
             <Route path="/library" render={() => <LibraryPage />} exact={true} />
             <Route path="/search" render={() => <HomePage />} exact={true} />
+            <Route path="/profile" render={() => <UserProfile />} exact={true} />
             <Route path="/artist/:id" render={() => <ArtistPage />} exact={true} />
           </IonRouterOutlet>
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
@@ -93,11 +95,6 @@ function App() {
               <IonLabel>Listen now</IonLabel>
             </IonTabButton>
 
-            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/playlist">
-              <IonIcon icon={radio} />
-              <IonLabel>Playlist</IonLabel>
-            </IonTabButton>
-
             <IonTabButton className="bg-black bg-opacity-10 py-4" tab="library" href="/library">
               <IonIcon icon={library} />
               <IonLabel>Library</IonLabel>
@@ -106,6 +103,11 @@ function App() {
             <IonTabButton className="bg-black bg-opacity-10 py-4" tab="search" href="/artist/1">
               <IonIcon icon={search} />
               <IonLabel>Search</IonLabel>
+            </IonTabButton>
+            
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
+              <IonIcon icon={radio} />
+              <IonLabel>Profile</IonLabel>
             </IonTabButton>
           </IonTabBar>
         </IonTabs>

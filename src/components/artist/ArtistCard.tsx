@@ -10,7 +10,7 @@ const data = {
     { title: "Song 3", artist: "Artist 3" },
   ],
 }
-const ArtitsCard = () => {
+const ArtistCard = () => {
   return (
     <div className="flex items-center gap-3">
       <IonAvatar className="w-16 h-auto">
@@ -24,4 +24,4 @@ const ArtitsCard = () => {
   )
 }
 
-export default ArtitsCard;
+export default ArtistCard;
