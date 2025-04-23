@@ -27,3 +27,24 @@ ion-input.custom-ion-input.has-focus {
 ion-input.custom-ion-input .input-highlight {
   display: none;
 }
+
+.custom-search-input .searchbar-input {
+  border-radius: 0.5rem;
+  background-color: #433E48;
+  &::placeholder {
+    font-size: 14px;
+    color: #A5A5A5;
+    font-weight: 500;
+    padding-left: 8px;
+  }
+  color: #ffff;
+}
+
+ion-searchbar.custom-search-input {
+  ion-icon.searchbar-search-icon {
+    color: #ffff;
+  }
+  button.searchbar-clear-button {
+    color: #ffff;
+  }
+}

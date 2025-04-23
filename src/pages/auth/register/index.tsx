@@ -38,7 +38,7 @@ function Register() {
             <CustomDivider />
             <IonButtons slot="start">
               <IonButton className="w-full py-2 bg-white text-[#892FE0] rounded-xl" expand="block">
-              <span className="text-md">Sign in with Google</span>
+                <span className="text-md">Sign in with Google</span>
               </IonButton>
             </IonButtons>
             <div className="text-white text-center">

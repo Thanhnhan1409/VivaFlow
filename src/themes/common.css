@@ -49,3 +49,13 @@ ion-tab-bar {
 .searchbar-has-value.searchbar-should-show-clear.sc-ion-searchbar-ios-h .searchbar-input.sc-ion-searchbar-ios {
   padding: 0.65rem 1rem 0.65rem 2.5rem;
 }
+
+ion-segment-view {
+  max-height: 350px;
+}
+
+ion-segment-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}

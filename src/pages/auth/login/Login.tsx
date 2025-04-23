@@ -43,7 +43,7 @@ function Login() {
               </IonButton>
             </IonButtons>
             <div className="text-white text-center">
-              Dont't have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign up</span>
+              Don't have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign up</span>
             </div>
           </div>
         </form>

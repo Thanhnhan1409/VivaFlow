@@ -14,7 +14,6 @@ function PlayListCardItem() {
         <p className="text-lg">R&B Playlist</p>
         <p className="text-sm text-[#a5a5a5]">Chill your mind</p>
       </div>
-      
     </div>
   )
 }
