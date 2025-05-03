@@ -1,4 +1,5 @@
-import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios"
+import axios from "axios"
+import type { AxiosError, AxiosResponse, AxiosRequestConfig } from "axios"
 import configs from "./configs"
 import { Preferences } from "@capacitor/preferences"
 

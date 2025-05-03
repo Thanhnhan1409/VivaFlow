@@ -14,8 +14,12 @@ function Login() {
   const handleClick = () => {
     history.push('/register');
   }
-  const onSubmit = () => {
+  const onSubmit = async () => {
     history.push('/home');
+    try {
+    } catch (error) {
+      console.log(error);
+    }
   } 
   return (
     <div className="container login-container">
