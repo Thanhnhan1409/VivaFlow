@@ -10,7 +10,7 @@ ion-input.custom-ion-input {
   --padding-start: 0px;
   --padding-top: 0px;
 
-  border: 2px solid gray;
+  // border: 2px solid gray;
   transition: border-color ease 0.25s;
   border-radius: 12px;
 }
@@ -21,7 +21,7 @@ ion-input.custom-ion-input .native-input {
 }
 
 ion-input.custom-ion-input.has-focus {
-  border: 2px solid var(--ion-color-primary);
+  // border: 2px solid var(--ion-color-primary);
 }
 
 ion-input.custom-ion-input .input-highlight {
