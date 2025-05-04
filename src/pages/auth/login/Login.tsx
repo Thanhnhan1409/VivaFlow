@@ -1,5 +1,4 @@
-import React from 'react';
-
+import { useState } from 'react';
 import './Login.scss';
 import { IonButton, IonButtons, IonIcon } from '@ionic/react';
 import CustomIonInput from '../../../components/custom-input';
@@ -8,22 +7,57 @@ import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
 import { logoGoogle } from 'ionicons/icons';
 import { LogoIcon } from '../../../assets';
+import { apiLogin } from '@/api';
+import { LoginDto } from '@/api/req.dto';
+import { validateEmail } from '@/utils';
+import { ValidateType } from '@/entities';
 
 function Login() {
   const history = useHistory();
+  const [isTouched, setIsTouched] = useState(false);
+  const [isValidEmail, setIsValidEmail] = useState<boolean>();
+  const [isValidPass, setIsValidPass] = useState<boolean>();
+  const [loginData, setLoginData] = useState<LoginDto>({
+    email: '',
+    password: ''
+  });
+
   const handleClick = () => {
     history.push('/register');
   }
   const onSubmit = async () => {
-    history.push('/home');
     try {
+      if (!isValidEmail || !isValidPass) return;
+      const res = await apiLogin(loginData);
+      console.log(res);
+      history.push('/home');
     } catch (error) {
       console.log(error);
     }
-  } 
+  }
+
+  const handleInputBlur = (
+    event: Event,
+    field: ValidateType
+  ) => {
+    const value = (event.target as HTMLInputElement).value;
+    setLoginData(prev => ({ ...prev, [field]: value }));
+    setIsTouched(true);
+  
+    if (value === '') {
+      field === 'email' ? setIsValidEmail(undefined) : setIsValidPass(undefined);
+      return;
+    }
+  
+    if (field === 'email') {
+      setIsValidEmail(validateEmail(value) !== null);
+    } else {
+      setIsValidPass(value.length >= 8);
+    }
+  };
+
   return (
     <div className="container login-container">
-      {/* <img src={bgAuth} alt="Background" className="bg-image" /> */}
       <div className="overlay"></div>
       <div className="login-form flex flex-col h-full justify-center">
         <div className="flex flex-col items-center gap-2 mb-20">
@@ -32,8 +66,22 @@ function Login() {
         </div>
         <form className="login-form flex flex-col gap-8">
           <div className='flex flex-col gap-4'>
-            <CustomIonInput placeholder="Input your email" />
-            <CustomIonInput placeholder="Input your password" />
+            <CustomIonInput
+              label="Email"
+              type="email"
+              errorText="Invalid email"
+              labelPlacement="floating"
+              onIonInput={(event) => handleInputBlur(event, 'email')}
+              className={`${isValidEmail && 'ion-valid'} ${isValidEmail === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+            />
+            <CustomIonInput
+              label="Password"
+              type="password"
+              errorText="Password must be at least 8 characters"
+              labelPlacement="floating"
+              onIonInput={(event) => handleInputBlur(event, 'password')}
+              className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+            />
           </div>
           <div className="flex flex-col gap-3 justify-center">
             <IonButtons slot="start" onClick={onSubmit}>
