@@ -1,16 +1,74 @@
-import { create } from "zustand";
+import { createWithEqualityFn } from "zustand/traditional"
+import { getMe } from "../api"
+import { User } from "@/entities"
 
-interface ISongModalState {
-  isOpenSongModal: boolean;
-  setIsOpenSongModal: (isOpen: boolean) => void;
+import { Preferences } from "@capacitor/preferences"
+import { create } from "zustand"
+
+interface IAuthState {
+    token: string
+    setToken: (token: string) => void
+    authUser: User
+    clear: () => void
+    persistAuth: () => Promise<void>
+    signedIn: () => boolean
 }
 
-const initialSongModalState: Pick<ISongModalState, 'isOpenSongModal'> = {
-  isOpenSongModal: false,
+const initialAuthState: Pick<IAuthState, "token" | "authUser"> = {
+    token: "",
+    authUser: {} as User,
 }
 
-export const useSongModalStore = create<ISongModalState>((set) => ({
-  ...initialSongModalState,
-  isOpenSongModal: false,
-  setIsOpenSongModal: (isOpenSongModal) => set(() => ({ isOpenSongModal })),
-}));
+export const useAuthStore = create<IAuthState>((set, get) => ({
+    ...initialAuthState,
+    token: "",
+    clear: () => {
+        Preferences.remove({
+            key: "accessToken",
+        })
+        set(initialAuthState)
+    },
+    setToken: async (token: string) => {
+        await Preferences.set({
+            key: "accessToken",
+            value: token,
+        })
+
+        // try to get preferenced and log
+        // const accessToken = await Preferences.get({
+        //     key: "accessToken",
+        // })
+
+        // console.log("::: accessToken", accessToken)
+
+        try {
+            const authUser = await getMe()
+            set({ token, authUser })
+        } catch (error) {
+            await Preferences.remove({ key: "accessToken" })
+            set(initialAuthState)
+        }
+    },
+    persistAuth: async () => {
+        const accessToken = await Preferences.get({ key: "accessToken" })
+
+        if (!accessToken) return
+
+        try {
+            const me = await getMe()
+            if (!me) {
+                throw new Error("Invalid token")
+            }
+
+            set({ authUser: me })
+        } catch (error) {
+            console.log("error", error)
+            await Preferences.remove({ key: "accessToken" })
+            set(initialAuthState)
+        }
+    },
+    signedIn: () => {
+      const user = get().authUser;
+      return Boolean(user && (user.id || user.email));
+    },
+}))
