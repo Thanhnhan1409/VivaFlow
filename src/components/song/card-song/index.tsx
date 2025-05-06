@@ -2,7 +2,7 @@ import { IonIcon, IonItem, IonLabel, IonList, IonModal } from '@ionic/react'
 import React, { useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
-import { useSongModalStore } from '../../../store/auth.store';
+import { useSongModalStore } from '@/store/song.store'; 
 
 // interface IProps {
 //   goToPlaySong?: (id: string) => void
@@ -88,6 +88,7 @@ function CardSongItem() {
               <IonItem
                 key={index}
                 button
+                className={`${index === 0 ? 'mt-8' : ''}`}
                 onClick={() => {
                   console.log(`Bạn chọn: ${btn.action}`);
                   setIsOpen(false);

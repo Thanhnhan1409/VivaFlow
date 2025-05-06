@@ -16,7 +16,7 @@ import {
 import { getPercent, seconds_to_mm_ss } from '../../../utils'
 import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { useSongModalStore } from '../../../store/auth.store'
+import { useSongModalStore } from '@/store/song.store'; 
 // interface IPlaySongItemModal {
 //   isOpen?: boolean
 //   onClose: () => void

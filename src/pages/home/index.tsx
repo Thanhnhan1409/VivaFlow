@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './style.scss'
 import { IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
 import PlayListCardItem from '../../components/play-list/CardItem'
@@ -6,6 +6,7 @@ import CardSongItem from '../../components/song/card-song'
 import RecommendationCard from '../../components/song/RecommendationCard'
 import CustomSearchInput from '../../components/custom-input/CustomSearchInput';
 import ResultList from '../../components/song/ResultList';
+import { getMe } from '@/api';
 // import { useHistory } from 'react-router'
 
 // enum SegmentEnum {
@@ -69,7 +70,7 @@ function HomePage() {
         </div>
       </div>
       <div>
-        <IonSegment scrollable={true} value="first">
+        <IonSegment scrollable={true} value="Artists">
           {
             labelItems.map((item, index) => (
               <IonSegmentButton key={index} value={item} contentId={item}>
@@ -78,11 +79,11 @@ function HomePage() {
             ))
           }
         </IonSegment>
-        <IonSegmentView>
+        <IonSegmentView className="mt-4">
           {
             labelItems.map((item, index) => (
               <IonSegmentContent key={index} id={item}>
-                <div className="flex flex-col mt-2">
+                <div className="flex flex-col">
                   {
                     Array.from({ length: 40 }).map((_, index) => (
                       <CardSongItem key={index} />

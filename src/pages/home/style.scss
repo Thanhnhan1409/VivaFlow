@@ -43,4 +43,10 @@
       border-image-slice: 1;
     }
   }
+
+  ion-segment-button.segment-button-checked {
+    ion-label {
+      color: rgb(35, 6, 70);
+    }
+  }
 }

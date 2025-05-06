@@ -5,6 +5,7 @@ import { User } from '../../entities'
 import CardSongItem from '../../components/song/card-song'
 import EditProfileModal from './components/EditProfile'
 import { useRef } from 'react'
+import { Preferences } from '@capacitor/preferences'
 
 const fakeUser: User = {
   id: 1,
@@ -19,6 +20,10 @@ function UserProfile() {
   const modalRef = useRef<HTMLIonModalElement>(null);
   const handleOpenModal = () => {
     modalRef.current?.present();
+  }
+  const handleLogout = async () => {
+    await Preferences.remove({ key: "accessToken" })
+    window.location.href = "/login"
   }
   return (
     <div className="bg-playlist-image h-full pb-[100px] text-white overflow-y-auto">
@@ -47,7 +52,7 @@ function UserProfile() {
           </div>  
         </div>
       </div>
-      <div className="px-[20px] pt-6">
+      {/* <div className="px-[20px] pt-6">
         <IonLabel className="bold text-xl">Mostly</IonLabel>
         <div className="w-full flex flex-col max-h-100 items-start overflow-y-auto gap-2 w-full mt-4">
           {
@@ -58,7 +63,7 @@ function UserProfile() {
             ))
           }
         </div>
-      </div>
+      </div> */}
       <div className="px-[20px] pt-6">
         <IonLabel className="bold text-xl">Liked</IonLabel>
         <div className="w-full flex flex-col max-h-100 items-start overflow-y-auto gap-2 w-full mt-4">
@@ -70,6 +75,9 @@ function UserProfile() {
             ))
           }
         </div>
+      </div>
+      <div className="w-full flex justify-center">
+        <IonButton shape="round" className="w-40 mt-6" onClick={handleLogout}>Log out</IonButton>
       </div>
     </div>
   )

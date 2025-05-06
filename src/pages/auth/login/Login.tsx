@@ -11,6 +11,7 @@ import { apiLogin } from '@/api';
 import { LoginDto } from '@/api/req.dto';
 import { validateEmail } from '@/utils';
 import { ValidateType } from '@/entities';
+import { useAuthStore } from '@/store/auth.store';
 
 function Login() {
   const history = useHistory();
@@ -22,6 +23,8 @@ function Login() {
     password: ''
   });
 
+  const { setToken } = useAuthStore();
+
   const handleClick = () => {
     history.push('/register');
   }
@@ -29,7 +32,9 @@ function Login() {
     try {
       if (!isValidEmail || !isValidPass) return;
       const res = await apiLogin(loginData);
-      console.log(res);
+      console.log('res', res);
+      
+      setToken(res.accessToken);
       history.push('/home');
     } catch (error) {
       console.log(error);
