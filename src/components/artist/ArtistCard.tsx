@@ -1,5 +1,6 @@
 import { IonAvatar, IonLabel } from "@ionic/react";
 import { RoseAlbum } from "../../assets";
+import { useHistory } from "react-router";
 const data = {
   id: 1,
   name: "Artist Name",
@@ -10,9 +11,19 @@ const data = {
     { title: "Song 3", artist: "Artist 3" },
   ],
 }
-const ArtistCard = () => {
+
+interface IProps {
+  id?: string
+}
+
+const ArtistCard = ({ id }: IProps) => {
+  const history = useHistory();
+
+  const handleClick = () => {
+    history.push(`/artist/${id}`)
+  }
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3" onClick={handleClick}>
       <IonAvatar className="w-16 h-auto">
         <img
           src={RoseAlbum}

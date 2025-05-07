@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './Login.scss';
-import { IonButton, IonButtons, IonIcon } from '@ionic/react';
-import CustomIonInput from '../../../components/custom-input';
+import { IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
+// import CustomIonInput from '../../../components/custom-input';
 import { mainColor } from '../../../themes/constants';
 import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
@@ -71,21 +71,21 @@ function Login() {
         </div>
         <form className="login-form flex flex-col gap-8">
           <div className='flex flex-col gap-4'>
-            <CustomIonInput
+            <IonInput
               label="Email"
               type="email"
               errorText="Invalid email"
               labelPlacement="floating"
               onIonInput={(event) => handleInputBlur(event, 'email')}
-              className={`${isValidEmail && 'ion-valid'} ${isValidEmail === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={`${isValidEmail && 'ion-valid'} ${isValidEmail === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input`}
             />
-            <CustomIonInput
+            <IonInput
               label="Password"
               type="password"
               errorText="Password must be at least 8 characters"
               labelPlacement="floating"
               onIonInput={(event) => handleInputBlur(event, 'password')}
-              className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input`}
             />
           </div>
           <div className="flex flex-col gap-3 justify-center">
@@ -99,7 +99,7 @@ function Login() {
                 <span className="text-md">Sign in with Google</span>
               </IonButton>
             </IonButtons>
-            <div className="text-white text-center">
+            <div className="text-white text-center mt-2">
               Don't have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign up</span>
             </div>
           </div>

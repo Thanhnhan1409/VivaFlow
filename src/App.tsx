@@ -32,54 +32,21 @@ import PlayListPage from "./pages/play-list";
 import LibraryPage from "./pages/library";
 import ArtistPage from "./pages/artist";
 import UserProfile from "./pages/profile";
+import LoadingScreen from "./components/loading/LoadingScreen";
 
 setupIonicReact();
 
 function App() {
   return (
-    // <IonApp>
-    //   <IonReactRouter>
-    //     <Route
-    //       path="/login"
-    //       component={Login}
-    //     />
-    //     <Route
-    //       path="/register"
-    //       component={Register}
-    //     />
-    //     <Route
-    //       path="/home/artist/:artistId"
-    //       // component={ArtistPage}
-    //     />
-    //     <Route
-    //       path="/home/album/:albumId"
-    //       // component={AlbumDetail}
-    //     />
-    //     <Route
-    //       path="/song/:songID"
-    //       component={PlaySongItemModal}
-    //     />
-    //     <Route path="/home/search" />
-    //     <Route
-    //       path="/home"
-    //       component={HomePage}
-    //     />  
-    //   </IonReactRouter>
-    // </IonApp>
     <IonApp>
       <IonReactRouter>
+        <Route path="/login" render={() => <Login />} exact={true} />
+        <Route path="/register" render={() => <Register />} exact={true} />
         <IonTabs>
           <IonRouterOutlet>
             <Redirect exact path="/" to="/home" />
-            {/*
-            Use the render method to reduce the number of renders your component will have due to a route change.
-            
-            Use the component prop when your component depends on the RouterComponentProps passed in automatically.
-            */}
             <Route path="/home" render={() => <HomePage />} exact={true} />
-            <Route path="/login" render={() => <Login />} exact={true} />
-            <Route path="/playlist" render={() => <PlayListPage />} exact={true} />
-            <Route path="/register" render={() => <Register />} exact={true} />
+            <Route path="/playlist/:id" render={() => <PlayListPage />} exact={true} />
             <Route path="/library" render={() => <LibraryPage />} exact={true} />
             <Route path="/search" render={() => <HomePage />} exact={true} />
             <Route path="/profile" render={() => <UserProfile />} exact={true} />
@@ -88,6 +55,7 @@ function App() {
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
             <DisplaySong />
           </div>
+          {/* <LoadingScreen /> */}
           <PlaySongItemModal />
           <IonTabBar className="bg-black h-[70px]" slot="bottom">
             <IonTabButton className="bg-black bg-opacity-10 py-4" tab="home" href="/home">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
-import { IonButton, IonButtons } from '@ionic/react';
+import { IonButton, IonButtons, IonInput } from '@ionic/react';
 import CustomIonInput from '../../../components/custom-input';
 import { mainColor } from '../../../themes/constants';
 import CustomDivider from '../../../components/custom-divider';
@@ -60,13 +60,13 @@ function Register() {
     <div className="container login-container">
       <div className="overlay"></div>
       <div className="login-form flex flex-col h-full justify-center">
-        <div className="flex flex-col items-center gap-2 mb-10">
+        <div className="flex flex-col items-center gap-2 my-10">
           <img src={Logo} alt="VivaFlow" />
           <div className="text-xl font-bold text-white">Sign up to VivaFlow</div>
         </div>
         <form className="login-form flex flex-col gap-8">
           <div className="flex flex-col gap-4">
-            <CustomIonInput
+            <IonInput
               label="Email"
               type="email"
               errorText="Invalid email"
@@ -74,14 +74,14 @@ function Register() {
               onIonInput={(e) => handleInput(e, 'email')}
               className={`${valid.email && 'ion-valid'} ${valid.email === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
             />
-            <CustomIonInput
+            <IonInput
               label="User name"
               errorText="Invalid username"
               labelPlacement="floating"
               onIonInput={(e) => handleInput(e, 'userName')}
               className={`${valid.userName && 'ion-valid'} ${valid.userName === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
             />
-            <CustomIonInput
+            <IonInput
               label="Password"
               type="password"
               errorText="Password must be at least 8 characters"
@@ -108,7 +108,7 @@ function Register() {
                 <span className="text-md">Sign in with Google</span>
               </IonButton>
             </IonButtons>
-            <div className="text-white text-center">
+            <div className="text-white text-center mt-2">
               Already have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign in</span>
             </div>
           </div>

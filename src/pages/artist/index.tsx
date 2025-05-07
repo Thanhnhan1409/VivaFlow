@@ -4,13 +4,20 @@ import { RoseAlbum } from '../../assets'
 import { chevronBackOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
 import PlayListCardItem from '../../components/play-list/CardItem'
 import CardSongItem from '../../components/song/card-song'
+import { useHistory } from 'react-router'
 
 function ArtistPage() {
+  const history = useHistory();
+
+  const goBack = () => {
+    console.log('sssss');
+    history.goBack();
+  }
   return (
-    <div className="bg-playlist-image h-full pb-[100px] text-white overflow-y-auto">
+    <div className="bg-playlist-image h-full pb-[90px] text-white overflow-y-auto">
       <div className="relative w-full h-100 bg-cover bg-center overflow-hidden rounded-b-[30px]">
-        <div className="flex items-center w-full justify-between pt-10 px-4">
-          <IonIcon icon={chevronBackOutline} className="text-xl" />
+        <div className="flex items-center w-full justify-between pt-10 px-4 relative z-300">
+          <IonIcon icon={chevronBackOutline} className="text-xl" onClick={goBack}/>
           <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" />
         </div>
         <IonImg src={RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-4rem]"/>

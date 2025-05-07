@@ -16,15 +16,15 @@ function PlayListPage() {
   
   return (
     <div className="bg-home-image h-full container pb-[100px]">
-      <div className="bg-[#121212] text-white bg-home-image pt-4 h-full overflow-y-auto">
-        <div className="flex items-center bg-header h-[120px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
+      <div className="text-white pt-4 h-full overflow-y-auto">
+        <div className="flex items-center bg-header h-[100px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
           <IonIcon icon={chevronBackOutline} className="text-xl" />
           {/* <div className="relative pl-4 z-100">
             <CustomSearchInput placeholder="Search for songs" className="pl-4" />
           </div> */}
           {/* <ResultList isShow={true} results={[]} /> */}
         </div>
-        <div className="mt-25">
+        <div className="mt-30">
           <div className="w-full p-4 flex justify-center">
             <IonImg
               src={fakeData.image}
@@ -35,12 +35,12 @@ function PlayListPage() {
           <div>
             <div>
               <IonText className="text-xl font-bold">{fakeData.name}</IonText>
-              <div className="flex items-center gap-2 mt-2">
+              {/* <div className="flex items-center gap-2 mt-2">
                 <IonAvatar className="w-[30px] h-[30px] object-cover rounded-lg">
                   <IonImg src={fakeData.image} />
                 </IonAvatar>
                 <IonLabel className="text-xs">User name</IonLabel>
-              </div>
+              </div> */}
             </div>
           </div>
           <div className="w-full flex items-center justify-between mt-4">
