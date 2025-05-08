@@ -12,6 +12,7 @@ import { LoginDto } from '@/api/req.dto';
 import { validateEmail } from '@/utils';
 import { ValidateType } from '@/entities';
 import { useAuthStore } from '@/store/auth.store';
+import { useLoadingCommonStore } from '@/store/loading.store';
 
 function Login() {
   const history = useHistory();
@@ -28,16 +29,19 @@ function Login() {
   const handleClick = () => {
     history.push('/register');
   }
+  const { setIsLoading } = useLoadingCommonStore();
   const onSubmit = async () => {
     try {
+      setIsLoading(true);
       if (!isValidEmail || !isValidPass) return;
       const res = await apiLogin(loginData);
       console.log('res', res);
-      
       setToken(res.accessToken);
       history.push('/home');
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -56,8 +60,6 @@ function Login() {
   
     if (field === 'email') {
       setIsValidEmail(validateEmail(value) !== null);
-    } else {
-      setIsValidPass(value.length >= 8);
     }
   };
 
@@ -82,7 +84,7 @@ function Login() {
             <IonInput
               label="Password"
               type="password"
-              errorText="Password must be at least 8 characters"
+              errorText="Password must not be empty"
               labelPlacement="floating"
               onIonInput={(event) => handleInputBlur(event, 'password')}
               className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input`}
@@ -90,7 +92,7 @@ function Login() {
           </div>
           <div className="flex flex-col gap-3 justify-center">
             <IonButtons slot="start" onClick={onSubmit}>
-              <IonButton color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign in</IonButton>
+              <IonButton disabled={!(isValidEmail && isValidPass)} color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign in</IonButton>
             </IonButtons>
             <CustomDivider />
             <IonButtons slot="start">

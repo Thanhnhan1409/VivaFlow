@@ -33,10 +33,12 @@ import LibraryPage from "./pages/library";
 import ArtistPage from "./pages/artist";
 import UserProfile from "./pages/profile";
 import LoadingScreen from "./components/loading/LoadingScreen";
+import { useLoadingCommonStore } from "./store/loading.store";
 
 setupIonicReact();
 
 function App() {
+  const { isLoading } = useLoadingCommonStore();
   return (
     <IonApp>
       <IonReactRouter>
@@ -55,7 +57,6 @@ function App() {
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
             <DisplaySong />
           </div>
-          {/* <LoadingScreen /> */}
           <PlaySongItemModal />
           <IonTabBar className="bg-black h-[70px]" slot="bottom">
             <IonTabButton className="bg-black bg-opacity-10 py-4" tab="home" href="/home">
@@ -80,6 +81,9 @@ function App() {
           </IonTabBar>
         </IonTabs>
       </IonReactRouter>
+      {
+        isLoading && <LoadingScreen />
+      }
     </IonApp>
 
   )
