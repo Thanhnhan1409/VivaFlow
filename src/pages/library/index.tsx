@@ -59,7 +59,7 @@ function LibraryPage() {
           <div className="ion-padding bg-image h-full w-full text-white flex justify-center items-center gap-2 flex-col">
             <IonLabel className="text-xl bold">Give your playlist a name</IonLabel>
             <CustomIonInput />
-            <IonButton  className="w-1/3 mt-2" onClick={confirm} color="primary">
+            <IonButton  className="w-1/3 mt-4" onClick={confirm} color="primary" shape="round">
               Create
             </IonButton>
           </div>

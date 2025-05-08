@@ -6,7 +6,6 @@ import CardSongItem from '../../components/song/card-song'
 import RecommendationCard from '../../components/song/RecommendationCard'
 import CustomSearchInput from '../../components/custom-input/CustomSearchInput';
 import ResultList from '../../components/song/ResultList';
-import { getMe } from '@/api';
 // import { useHistory } from 'react-router'
 
 // enum SegmentEnum {
@@ -107,7 +106,7 @@ function HomePage() {
         </div>
       </div>
     </div>
-  ) 
+  )
 }
 
 export default HomePage

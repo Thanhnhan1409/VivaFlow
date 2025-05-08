@@ -1,9 +1,18 @@
 import React from 'react'
 import { RoseAlbum } from '../../assets'
+import { useHistory } from 'react-router';
 
-function LibraryCard() {
+interface IProps {
+  id?: string
+}
+
+function LibraryCard({id = '1'}: IProps) {
+  const history = useHistory();
+  const handleClick = () => {
+    history.push(`/playlist/${id}`)
+  }
   return (
-    <div className="flex items-center gap-2 flex-shrink-0">
+    <div className="flex items-center gap-2 flex-shrink-0" onClick={handleClick}>
       <img
         src={RoseAlbum}
         alt="backgound"
