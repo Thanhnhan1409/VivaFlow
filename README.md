@@ -52,3 +52,19 @@ export default tseslint.config({
   },
 })
 ```
+# 📱 Build APK for Ionic (with Capacitor)
+
+This guide walks through the steps to generate an APK file for testing or release using Ionic and Capacitor.
+
+---
+
+## ✅ Prerequisites
+
+- Node.js & npm
+- Ionic CLI (`npm install -g @ionic/cli`)
+- Android Studio installed
+- Java JDK installed (for Gradle builds)
+
+* Path: ..\android\app\build\outputs\apk\debug
+---
+
