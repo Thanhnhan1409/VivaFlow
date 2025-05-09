@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './Login.scss';
-import { IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
+import { IonAlert, IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
 // import CustomIonInput from '../../../components/custom-input';
 import { mainColor } from '../../../themes/constants';
 import CustomDivider from '../../../components/custom-divider';
@@ -23,6 +23,7 @@ function Login() {
     email: '',
     password: ''
   });
+  const [isOpenAlert, setIsOpenAlert] = useState(false);
 
   const { setToken } = useAuthStore();
 
@@ -40,6 +41,7 @@ function Login() {
       history.push('/home');
     } catch (error) {
       console.log(error);
+      setIsOpenAlert(true);
     } finally {
       setIsLoading(false);
     }
@@ -57,6 +59,7 @@ function Login() {
       field === 'email' ? setIsValidEmail(undefined) : setIsValidPass(undefined);
       return;
     }
+    setIsValidPass(true);
   
     if (field === 'email') {
       setIsValidEmail(validateEmail(value) !== null);
@@ -92,7 +95,7 @@ function Login() {
           </div>
           <div className="flex flex-col gap-3 justify-center">
             <IonButtons slot="start" onClick={onSubmit}>
-              <IonButton disabled={!(isValidEmail && isValidPass)} color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign in</IonButton>
+              <IonButton color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign in</IonButton>
             </IonButtons>
             <CustomDivider />
             <IonButtons slot="start">
@@ -106,7 +109,14 @@ function Login() {
             </div>
           </div>
         </form>
-      </div>  
+      </div>
+      <IonAlert
+        isOpen={isOpenAlert}
+        header="Login failed"
+        message="Email or password is incorrect"
+        buttons={['Ok']}
+        onDidDismiss={() => setIsOpenAlert(false)}
+      ></IonAlert>
     </div>
   );
 }

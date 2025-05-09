@@ -1,33 +1,62 @@
 import { useState } from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
-import { IonButton, IonButtons, IonInput } from '@ionic/react';
-import CustomIonInput from '../../../components/custom-input';
+import { IonAlert, IonButton, IonButtons, IonInput } from '@ionic/react';
 import { mainColor } from '../../../themes/constants';
 import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
 import { validateEmail } from '@/utils';
+import { useLoadingCommonStore } from '@/store/loading.store';
+import { apiRegister } from '@/api';
+import { ValidateType } from '@/entities';
+import { RegisterDto } from '@/api/req.dto';
 
 function Register() {
   const history = useHistory();
-  const [formData, setFormData] = useState({
-    email: '',
-    userName: '',
-    password: '',
-    confirmPassword: ''
+  const { setIsLoading } = useLoadingCommonStore();
+  
+  const [valid, setValid] = useState<Record<ValidateType, boolean | undefined>>({
+    email: undefined,
+    userName: undefined,
+    firstName: undefined,
+    lastName: undefined,
+    password: undefined,
+    confirmPassword: undefined
   });
-  
-  const [valid, setValid] = useState<{
-    [key: string]: boolean | undefined;
-  }>({});
-  
   const [isTouched, setIsTouched] = useState(false);
+  const [isOpenAlert, setIsOpenAlert] = useState(false);
+  const [formData, setFormData] = useState<RegisterDto>(
+    {
+      email: '',
+      firstName: '',
+      lastName: '',
+      userName: '',
+      password: '',
+      confirmPassword: ''
+    }
+  );
+
+  const getInputClass = (field: ValidateType) =>
+    `${valid[field] ? 'ion-valid' : valid[field] === false ? 'ion-invalid' : ''} ${isTouched ? 'ion-touched' : ''}`;
   
   const handleClick = () => {
     history.push("/login")
   }
-  const onSubmit = () => {
-    history.push('/home');
+  const onSubmit = async () => {
+    try {
+      setIsLoading(true);
+      const hasInvalid = Object.entries(valid).some(([_, value]) => value === false || value === undefined);
+      if (hasInvalid) {
+        return;
+      }
+      await apiRegister(formData);
+      history.push('/login');
+    } catch (error) {
+      console.log(error);
+      setIsOpenAlert(true);
+    } finally {
+      setIsLoading(false);
+    }
   }
   
   const handleInput = (event: CustomEvent, field: string) => {
@@ -44,6 +73,10 @@ function Register() {
       case 'userName':
         isValid = value === '' ? undefined : value.trim().length >= 3;
         break;
+      case 'firstName':
+      case 'lastName':
+        isValid = value === '' ? undefined : value.trim().length >= 1;
+        break;
       case 'password':
         isValid = value === '' ? undefined : value.length >= 8;
         break;
@@ -57,14 +90,14 @@ function Register() {
     setValid(prev => ({ ...prev, [field]: isValid }));
   };
   return (
-    <div className="container login-container">
+    <div className="container login-container overflow-y-auto">
       <div className="overlay"></div>
-      <div className="login-form flex flex-col h-full justify-center">
-        <div className="flex flex-col items-center gap-2 my-10">
+      <div className="login-form flex flex-col justify-center">
+        <div className="flex flex-col items-center gap-2 mb-10 mt-34">
           <img src={Logo} alt="VivaFlow" />
           <div className="text-xl font-bold text-white">Sign up to VivaFlow</div>
         </div>
-        <form className="login-form flex flex-col gap-8">
+        <form className="login-form flex flex-col gap-8 mt-20">
           <div className="flex flex-col gap-4">
             <IonInput
               label="Email"
@@ -72,14 +105,28 @@ function Register() {
               errorText="Invalid email"
               labelPlacement="floating"
               onIonInput={(e) => handleInput(e, 'email')}
-              className={`${valid.email && 'ion-valid'} ${valid.email === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={getInputClass('email')}
+            />
+            <IonInput
+              label="First name"
+              errorText="Invalid first name"
+              labelPlacement="floating"
+              onIonInput={(e) => handleInput(e, 'firstName')}
+              className={getInputClass('firstName')}
+            />
+            <IonInput
+              label="Last name"
+              errorText="Invalid last name"
+              labelPlacement="floating"
+              onIonInput={(e) => handleInput(e, 'lastName')}
+              className={getInputClass('lastName')}
             />
             <IonInput
               label="User name"
               errorText="Invalid username"
               labelPlacement="floating"
               onIonInput={(e) => handleInput(e, 'userName')}
-              className={`${valid.userName && 'ion-valid'} ${valid.userName === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={getInputClass('userName')}
             />
             <IonInput
               label="Password"
@@ -87,15 +134,15 @@ function Register() {
               errorText="Password must be at least 8 characters"
               labelPlacement="floating"
               onIonInput={(e) => handleInput(e, 'password')}
-              className={`${valid.password && 'ion-valid'} ${valid.password === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={getInputClass('password')}
             />
-            <CustomIonInput
+            <IonInput
               label="Confirm Password"
               type="password"
               errorText="Password does not match"
               labelPlacement="floating"
               onIonInput={(e) => handleInput(e, 'confirmPassword')}
-              className={`${valid.confirmPassword && 'ion-valid'} ${valid.confirmPassword === false && 'ion-invalid'} ${isTouched && 'ion-touched'}`}
+              className={getInputClass('confirmPassword')}
             />
           </div>
           <div className="flex flex-col gap-3 justify-center">
@@ -112,9 +159,15 @@ function Register() {
               Already have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign in</span>
             </div>
           </div>
-          
         </form>
-      </div>  
+      </div>
+      <IonAlert
+        isOpen={isOpenAlert}
+        header="Register failed"
+        message="Someting is wrong, please try again"
+        buttons={['Ok']}
+        onDidDismiss={() => setIsOpenAlert(false)}
+      ></IonAlert>
     </div>
   );
 }
