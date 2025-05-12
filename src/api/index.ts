@@ -24,6 +24,18 @@ export const getMe = async () => {
 /**
  * Get Recommendation by recent played tracks, if it's empty, get random most played tracks
  */
+export async function getAllTracks(pageNumber: number = 1, pageSize: number = 10) {
+    return $get<Track[]>(`/track?pageNumber=${pageNumber}&pageSize=${pageSize}`).then((resp) => resp.data)
+}
+
+export async function getTracksInAlbum(albumId: number) {
+    return $get<Track[]>(`/track/with-album/${albumId}`).then((resp) => resp.data)
+}
+
+export async function getTracksInPlayList(playlistId: number) {
+    return $get<Track[]>(`/playlist/${playlistId}/tracks`).then((resp) => resp.data)
+}
+
 export async function getGeneralRecommendationTracks() {
     // return $get<Track[]>(`/track/recommendation/recently-listening-based`).then(
     //     (resp) => resp.data
@@ -31,8 +43,12 @@ export async function getGeneralRecommendationTracks() {
     return []
 }
 
+export async function getTracksByPlayListWithForeign(playlistId: number) {
+    return $get<Track[]>(`/playlist/tracks-with-foreign/${playlistId}`).then((resp) => resp.data)
+}
+
 export async function getMyPlaylists() {
-    return $get<Playlist[]>(`/playlist/mine`).then((resp) => resp.data)
+    return $get<Playlist[]>(`/playlist/my-playlists`).then((resp) => resp.data)
 }
 
 export async function getPlaylistDetail(playlistId: number) {
@@ -147,6 +163,12 @@ export async function apiSearchTrackByLyrics(lyrics?: string) {
     ).then((resp) => resp.data)
 }
 
+export async function getAllArtists(pageNumber: number = 1, pageSize: number = 10) {
+    return $get<Artist[]>(`/artist?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+        (resp) => resp.data
+    )
+}
+
 export async function apiSearchArtistByName(name?: string) {
     if (!name?.length) {
         return []
@@ -169,6 +191,12 @@ export async function apiSearchAlbumByName(name?: string) {
 
 export async function apiGetRecentPlayTracks() {
     return $get<Track[]>(`/track/get-recent`).then((resp) => resp.data)
+}
+
+export async function getAllAlbums(pageNumber: number = 1, pageSize: number = 10) {
+    return $get<Album[]>(`/album?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+        (resp) => resp.data
+    )
 }
 
 export async function apiGetAlbumById(albumId: number) {

@@ -3,9 +3,11 @@ import { addOutline, closeOutline, ellipsisHorizontalOutline } from 'ionicons/ic
 import { RoseAlbum } from '../../assets'
 import LibraryCard from '../../components/play-list/LibraryCard'
 import ArtistCard from '../../components/artist/ArtistCard'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
+import { Playlist } from '@/entities'
+import { getMyPlaylists } from '@/api'
 
 function LibraryPage() {
   
@@ -16,6 +18,19 @@ function LibraryPage() {
     modal.current?.dismiss(input.current?.value, 'confirm');
     //creat play list
   }
+
+  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const getPlaylistsData = async () => {
+    try {
+      const res = await getMyPlaylists();
+      setPlaylists(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+  useEffect(() => {
+    getPlaylistsData();
+  }, []);
   return (
     <div className="container bg-image h-full overflow-y-auto library-container">
       <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-10 shadow-xl">
@@ -37,8 +52,14 @@ function LibraryPage() {
           <IonLabel className="text-lg font-semibold">Playlists</IonLabel>
           <div className="flex flex-col gap-2 mt-4">
             {
-              Array.from({ length: 3 }, (_, index) => (
-                <LibraryCard key={index} />
+              playlists?.map((item) => (
+                <LibraryCard
+                  key={item.id}
+                  id={item.id}
+                  title={item.name}
+                  subTitle={playlists.length + ' songs'}
+                  imgUrl={item.coverImageUrl || RoseAlbum}
+                />
               ))
             }
           </div>

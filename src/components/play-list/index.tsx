@@ -1,5 +1,7 @@
+import { getMyPlaylists } from '@/api'
+import { Playlist } from '@/entities'
 import { IonContent, IonIcon, IonLabel, IonPage } from '@ionic/react'
-import React from 'react'
+import { useEffect, useState } from 'react'
 
 function PlayListPage() {
   const fakeData = {
