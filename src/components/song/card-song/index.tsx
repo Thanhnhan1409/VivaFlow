@@ -3,14 +3,15 @@ import React, { useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
+import { Track } from '@/entities';
 
-// interface IProps {
-//   goToPlaySong?: (id: string) => void
-// }
+interface ICardSongItemProps {
+  song?: Track;
+}
 
-function DisplayItem() {
+function DisplayItem({song}: ICardSongItemProps) {
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex gap-2 items-center max-w-full w-fit">
       <img
         src={RoseAlbum}
         alt=""
@@ -18,17 +19,17 @@ function DisplayItem() {
         height={50}
         className="object-cover w-[50px] h-[50px] overflow-hidden rounded"
       />
-      <div className="flex flex-col items-start justify-center w-3/4">
-        <div className="truncate w-full">There's Nothing Holdin' Me Back</div>
-        <div className="text-sm text-grey">
-          Artist
+      <div className="flex flex-col items-start justify-center max-w-3/4">
+        <div className="truncate w-full">{song?.title}</div>
+        <div className="truncate w-full text-sm text-grey">
+          {song?.artistNames}
         </div>
       </div>
     </div>
   )
 }
 
-function CardSongItem() {
+function CardSongItem({song}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   // const [isOpenSongPlayer, setIsOpenSongPlayer] = useState<boolean>(false);
 
@@ -38,7 +39,7 @@ function CardSongItem() {
     {
       text: 
       <div className="py-2">
-        <DisplayItem />
+        <DisplayItem song={song} />
       </div>,
       action: "delete",
     },
@@ -60,15 +61,16 @@ function CardSongItem() {
     },
   ];
 
-  const handleOpenModel = () => {
+  const handleOpenModel = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    e.stopPropagation();
     if(!isOpenSongModal) {
       setIsOpenSongModal(true);
     }
   }
   return (
-    <div className="py-2 flex items-center justify-between text-white rounded-lg" onClick={handleOpenModel}>
+    <div className="py-2 flex items-center justify-between text-white rounded-lg" onMouseDown={(e) => handleOpenModel(e)}>
       {/* {isOpenSongPlayer && (<PlaySongItemModal isOpen={isOpenSongPlayer} onClose={handleCloseModal} />)} */}
-      <DisplayItem />
+      <DisplayItem song={song} />
       <div>
         <IonIcon
           onClick={(e) => {

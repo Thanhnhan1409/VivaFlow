@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import './style.scss'
 import { IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
 import PlayListCardItem from '../../components/play-list/CardItem'
@@ -6,6 +6,11 @@ import CardSongItem from '../../components/song/card-song'
 import RecommendationCard from '../../components/song/RecommendationCard'
 import CustomSearchInput from '../../components/custom-input/CustomSearchInput';
 import ResultList from '../../components/song/ResultList';
+import { useLoadingCommonStore } from '@/store/loading.store';
+import { getAllAlbums, getAllArtists, getAllTracks } from '@/api';
+import { Album, Artist, Track } from '@/entities';
+import ArtistCard from '@/components/artist/ArtistCard';
+import LibraryCard from '@/components/play-list/LibraryCard';
 // import { useHistory } from 'react-router'
 
 // enum SegmentEnum {
@@ -14,16 +19,15 @@ import ResultList from '../../components/song/ResultList';
 //   Track = "track",
 // }
 
-const labelItems = [ 'Top 50', 'Artists', 'Albums', 'Postcards' ]
+const labelItems = [ 'Tracks', 'Artists', 'Albums']
 
 function HomePage() {
-  // const [segment, setSegment] = useState<string>('default')
-  // const handleSegmentChange = (e: CustomEvent) => {
-  //   const value = e.detail.value;
-  //   console.log('Segment changed to:', value);
-  //   setSegment(value);
-  //   // Thêm logic xử lý tại đây
-  // };
+  const { setIsLoading } = useLoadingCommonStore();
+  const [pagination, setPagination] = useState({
+    pageNumber: 1,
+    pageSize: 20
+  })
+
   const data = [
     'Amsterdam',
     'Buenos Aires',
@@ -37,8 +41,31 @@ function HomePage() {
     'Panama City',
   ];
   const [results] = useState([...data]);
-
+  const [trackList, setTrackList] = useState<Track[]>([]);
+  const [artistList, setArtistList] = useState<Artist[]>([]);
+  const [albumList, setAlbumList] = useState<Album[]>([]);
   const [focused, setFocused] = useState(false);
+
+  const getAllTracksData = async () => {
+    try {
+      setIsLoading(true);
+      const [trackRes, albumRes, artistRes] = await Promise.all([
+        getAllTracks(pagination.pageNumber, pagination.pageSize),
+        getAllAlbums(pagination.pageNumber, pagination.pageSize),
+        getAllArtists(pagination.pageNumber, pagination.pageSize)
+      ]);
+      setTrackList(trackRes?.data);
+      setAlbumList(albumRes?.data);
+      setArtistList(artistRes?.data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+  useEffect(() => {
+    getAllTracksData();
+  }, []);
   return (
     <div className="container bg-home-image home-container relative">
       {/* <CardSongItem /> */}
@@ -69,7 +96,7 @@ function HomePage() {
         </div>
       </div>
       <div>
-        <IonSegment scrollable={true} value="Artists">
+        <IonSegment scrollable={true} value="Tracks">
           {
             labelItems.map((item, index) => (
               <IonSegmentButton key={index} value={item} contentId={item}>
@@ -79,19 +106,39 @@ function HomePage() {
           }
         </IonSegment>
         <IonSegmentView className="mt-4">
-          {
-            labelItems.map((item, index) => (
-              <IonSegmentContent key={index} id={item}>
-                <div className="flex flex-col">
-                  {
-                    Array.from({ length: 40 }).map((_, index) => (
-                      <CardSongItem key={index} />
-                    ))
-                  }
-                </div>
-              </IonSegmentContent>
-            ))
-          }
+          <IonSegmentContent id={'Tracks'}>
+            <div className="flex flex-col w-full">
+              {
+                trackList.map((track, index) => (
+                  <CardSongItem key={index} song={track} />
+                ))
+              }
+            </div>
+          </IonSegmentContent>
+          <IonSegmentContent id={'Artists'}>
+            <div className="flex flex-col w-full pl-4 gap-2">
+              {
+                artistList.map((artist, index) => (
+                  <ArtistCard key={index} artist={artist} />
+                ))
+              }
+            </div>
+          </IonSegmentContent>
+          <IonSegmentContent id={'Albums'}>
+            <div className="flex flex-col w-full pl-4 gap-2">
+              {
+                albumList.map((album) => (
+                  <LibraryCard
+                    id={album.id}
+                    key={album.id}
+                    title={album.title}
+                    subTitle={album.artist?.name}
+                    imgUrl={album?.coverImageUrl || ''}
+                  />
+                ))
+              }
+            </div>
+          </IonSegmentContent>
         </IonSegmentView>
       </div>
       

@@ -10,7 +10,6 @@ function ArtistPage() {
   const history = useHistory();
 
   const goBack = () => {
-    console.log('sssss');
     history.goBack();
   }
   return (
