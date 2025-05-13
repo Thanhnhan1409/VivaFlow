@@ -1,12 +1,14 @@
 import React from 'react'
 import CardSongItem from './card-song';
+import { Track } from '@/entities';
 
 interface IResultListProps {
   isShow? : boolean;
   results?: any[];
+  song: Track;
 }
 function ResultList(props: IResultListProps) {
-  const { isShow, results = [] } = props
+  const { isShow, results = [], song } = props
   return (
     <div>
       <div
@@ -16,7 +18,7 @@ function ResultList(props: IResultListProps) {
       >
         <div className="ion-padding">
           {results.map((_, index) => (
-            <CardSongItem key={index} />
+            <CardSongItem key={index} song={song} />
           ))}
         </div>
       </div>

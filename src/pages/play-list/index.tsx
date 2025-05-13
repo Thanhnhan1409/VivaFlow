@@ -10,16 +10,6 @@ import { Album, Pivot_PlaylistTrackLink, Playlist, Track } from '@/entities';
 import { useLocation } from 'react-router-dom';
 
 function PlayListPage() {
-  const fakeData = {
-    name: 'My Playlist',
-    image: RoseAlbum,
-    songs: [
-      { title: 'Song 1', artist: 'Artist 1' },
-      { title: 'Song 2', artist: 'Artist 2' },
-      { title: 'Song 3', artist: 'Artist 3' },
-    ]
-  }
-
   const history = useHistory();
   const [data, setData] = React.useState<any>();
   const { id } = useParams<{ id: string }>();
@@ -101,7 +91,7 @@ function PlayListPage() {
                 : ((data?.playlist_track_links as Pivot_PlaylistTrackLink[])?.map((data) => (
                   <CardSongItem
                     key={data.id}
-                    song={data.track}
+                    song={data?.track}
                   />
                 )))
             }

@@ -143,6 +143,12 @@ export async function apiGetSimilarArtists(artistId: number) {
     )
 }
 
+export async function getTracksOfArtist(artistId: number) {
+    return $get<any[]>(`/artist/with-tracks/${artistId}`).then(
+        (resp) => resp.data
+    )
+}
+
 export async function apiSearchTrackByTitle(title?: string) {
     if (!title?.length) {
         return []

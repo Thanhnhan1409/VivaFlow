@@ -1,17 +1,34 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
-import React from 'react'
+import { useEffect, useState } from 'react'
 import { RoseAlbum } from '../../assets'
 import { chevronBackOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
 import PlayListCardItem from '../../components/play-list/CardItem'
 import CardSongItem from '../../components/song/card-song'
-import { useHistory } from 'react-router'
+import { useHistory, useParams } from 'react-router'
+import { Track } from '@/entities'
+import { getTracksOfArtist } from '@/api'
 
 function ArtistPage() {
   const history = useHistory();
-
+  const { id } = useParams<{ id: string }>();
+  const [songList, setSongList] = useState<Track[]>([]);
   const goBack = () => {
     history.goBack();
   }
+
+  const getTracksOfArtistData = async () => {
+    try {
+      const res = await getTracksOfArtist(Number(id));
+      setSongList(res?.tracks);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  useEffect(() => {
+    getTracksOfArtistData();
+  }, []);
+
   return (
     <div className="bg-playlist-image h-full pb-[90px] text-white overflow-y-auto">
       <div className="relative w-full h-100 bg-cover bg-center overflow-hidden rounded-b-[30px]">
@@ -42,8 +59,8 @@ function ArtistPage() {
         <IonLabel>Songs</IonLabel>
         <div className="flex flex-col">
           {
-            Array.from({ length: 10 }).map((_, index) => (
-              <CardSongItem key={index} />
+            songList?.map((song, index) => (
+              <CardSongItem key={index} song={song}/>
             ))
           }
         </div>
