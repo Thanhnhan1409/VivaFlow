@@ -1,0 +1,22 @@
+ion-input.custom-ion-input {
+  border: none;
+  background-color: #433E48;
+  border-radius: 0.5rem;
+}
+
+ion-input.custom-ion-input .native-input {
+  padding-left: 40px;
+  &::placeholder {
+    font-size: 14px;
+    color: #A5A5A5;
+    font-weight: 500;
+    padding-left: 8px;
+  }
+}
+
+ion-segment-button.segment-button-checked {
+  ion-label {
+    // color: rgb(35, 6, 70);
+    color: #ffff;
+  }
+}

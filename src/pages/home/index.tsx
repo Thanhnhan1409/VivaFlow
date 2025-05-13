@@ -27,20 +27,6 @@ function HomePage() {
     pageNumber: 1,
     pageSize: 20
   })
-
-  const data = [
-    'Amsterdam',
-    'Buenos Aires',
-    'Cairo',
-    'Geneva',
-    'Hong Kong',
-    'Istanbul',
-    'London',
-    'Madrid',
-    'New York',
-    'Panama City',
-  ];
-  const [results] = useState([...data]);
   const [trackList, setTrackList] = useState<Track[]>([]);
   const [artistList, setArtistList] = useState<Artist[]>([]);
   const [albumList, setAlbumList] = useState<Album[]>([]);
@@ -84,7 +70,7 @@ function HomePage() {
         />
       </div>
       {/* List result search */}
-      <ResultList isShow={focused} results={results} />
+      <ResultList isShow={focused} resultList={trackList} />
       <div className="flex flex-col gap-2 items-start my-4 mt-18">
         <IonLabel>Recommendation stations</IonLabel>
         <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
