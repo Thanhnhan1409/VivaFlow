@@ -44,7 +44,7 @@ export async function getGeneralRecommendationTracks() {
 }
 
 export async function getTracksByPlayListWithForeign(playlistId: number) {
-    return $get<Track[]>(`/playlist/tracks-with-foreign/${playlistId}`).then((resp) => resp.data)
+    return $get<any[]>(`/playlist/tracks-with-foreign/${playlistId}`).then((resp) => resp.data)
 }
 
 export async function getMyPlaylists() {
