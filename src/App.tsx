@@ -34,6 +34,7 @@ import ArtistPage from "./pages/artist";
 import UserProfile from "./pages/profile";
 import LoadingScreen from "./components/loading/LoadingScreen";
 import { useLoadingCommonStore } from "./store/loading.store";
+import PickArtistsPage from "./pages/pick-artist";
 
 setupIonicReact();
 
@@ -44,6 +45,7 @@ function App() {
       <IonReactRouter>
         <Route path="/login" render={() => <Login />} exact={true} />
         <Route path="/register" render={() => <Register />} exact={true} />
+        <Route path="/pick-artists" render={() => <PickArtistsPage />} exact={true} />
         <IonTabs>
           <IonRouterOutlet>
             <Redirect exact path="/" to="/home" />
