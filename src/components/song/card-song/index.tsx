@@ -4,6 +4,7 @@ import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
+import { apiGetTrackById } from '@/api';
 
 interface ICardSongItemProps {
   song?: Track;
@@ -31,10 +32,8 @@ function DisplayItem({song}: ICardSongItemProps) {
 
 function CardSongItem({song}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  // const [isOpenSongPlayer, setIsOpenSongPlayer] = useState<boolean>(false);
 
-  const {isOpenSongModal, setIsOpenSongModal} = useSongModalStore()
-
+  const {isOpenSongModal, setIsOpenSongModal, setCurrentSong} = useSongModalStore()
   const actionButtons = [
     {
       text: 
@@ -61,10 +60,17 @@ function CardSongItem({song}: ICardSongItemProps) {
     },
   ];
 
-  const handleOpenModel = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+  const handleOpenModel = async (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     e.stopPropagation();
     if(!isOpenSongModal) {
       setIsOpenSongModal(true);
+    }
+
+    try {
+      const res = await apiGetTrackById(song?.id || -1);
+      setCurrentSong(res);
+    } catch (error) {
+      console.error(error);
     }
   }
   return (

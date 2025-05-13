@@ -74,7 +74,7 @@ function PlaySongItemModal() {
   const modalContentRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
-  const { isOpenSongModal, setIsOpenSongModal } = useSongModalStore();
+  const { isOpenSongModal, setIsOpenSongModal, currentSong } = useSongModalStore();
 
   const togglePlay = () => {
     setIsPlay(!isPlay);
@@ -161,8 +161,8 @@ function PlaySongItemModal() {
               </div>
               <div className="w-full flex items-center justify-between">
                 <div className="flex flex-col items-start justify-center">
-                  <p className="text-lg font-bold">You Right</p>
-                  <p className="text-[#a5a5a5]">Doja Cat, The Weeknd</p>
+                  <p className="text-lg font-bold">{currentSong.title}</p>
+                  <p className="text-[#a5a5a5]">{currentSong.artistNames}</p>
                 </div>
                 <IonIcon className="text-2xl" icon={heartOutline} />
               </div>
@@ -198,7 +198,7 @@ function PlaySongItemModal() {
               </div> */}
             {
               Array.from({ length: 10 }).map((_, index) => (
-                <CardSongItem key={index} />
+                <CardSongItem key={index} song={currentSong}/>
               ))
             }
             </div>
