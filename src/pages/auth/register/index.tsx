@@ -7,17 +7,19 @@ import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
 import { validateEmail } from '@/utils';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { apiRegister } from '@/api';
+import { apiLogin, apiRegister } from '@/api';
 import { ValidateType } from '@/entities';
 import { RegisterDto } from '@/api/req.dto';
+import { useAuthStore } from '@/store/auth.store';
 
 function Register() {
   const history = useHistory();
   const { setIsLoading } = useLoadingCommonStore();
+  const { setToken } = useAuthStore();
   
   const [valid, setValid] = useState<Record<ValidateType, boolean | undefined>>({
     email: undefined,
-    userName: undefined,
+    username: undefined,
     firstName: undefined,
     lastName: undefined,
     password: undefined,
@@ -30,7 +32,7 @@ function Register() {
       email: '',
       firstName: '',
       lastName: '',
-      userName: '',
+      username: '',
       password: '',
       confirmPassword: ''
     }
@@ -50,7 +52,10 @@ function Register() {
         return;
       }
       await apiRegister(formData);
-      history.push('/login');
+      const res = await apiLogin(formData);
+      console.log('res', res);
+      setToken(res.accessToken);
+      history.push('/pick-artists');
     } catch (error) {
       console.log(error);
       setIsOpenAlert(true);
@@ -70,7 +75,7 @@ function Register() {
       case 'email':
         isValid = value === '' ? undefined : validateEmail(value) !== null;
         break;
-      case 'userName':
+      case 'username':
         isValid = value === '' ? undefined : value.trim().length >= 3;
         break;
       case 'firstName':
@@ -125,8 +130,8 @@ function Register() {
               label="User name"
               errorText="Invalid username"
               labelPlacement="floating"
-              onIonInput={(e) => handleInput(e, 'userName')}
-              className={getInputClass('userName')}
+              onIonInput={(e) => handleInput(e, 'username')}
+              className={getInputClass('username')}
             />
             <IonInput
               label="Password"

@@ -1,7 +1,7 @@
 import { $get, $post, $put } from "@/utils/axios"
 import { LoginDto, RegisterDto } from "./req.dto"
 import { LoginRespDto } from "./res.dto"
-import { Album, Artist, Playlist, Track, User } from "@/entities"
+import { Album, Artist, Pivot_UserFavouriteTrack, Playlist, Track, User } from "@/entities"
 
 export const apiLogin = async (payload: LoginDto) => {
     return $post<LoginRespDto>(`/auth/login`, {
@@ -41,6 +41,10 @@ export async function getGeneralRecommendationTracks() {
     //     (resp) => resp.data
     // )
     return []
+}
+
+export async function getFavoriteTracks() {
+    return $get<Pivot_UserFavouriteTrack[]>(`/user/favorite-tracks`).then((resp) => resp.data)
 }
 
 export async function getTracksByPlayListWithForeign(playlistId: number) {
@@ -144,7 +148,7 @@ export async function apiGetSimilarArtists(artistId: number) {
 }
 
 export async function getTracksOfArtist(artistId: number) {
-    return $get<any[]>(`/artist/with-tracks/${artistId}`).then(
+    return $get<Artist>(`/artist/with-tracks/${artistId}`).then(
         (resp) => resp.data
     )
 }
@@ -175,16 +179,16 @@ export async function getAllArtists(pageNumber: number = 1, pageSize: number = 1
     )
 }
 
-export async function apiSearchArtistByName(name?: string) {
-    if (!name?.length) {
-        return []
-    }
-
-    console.log("searching artist by name", name)
-
-    return $get<Artist[]>(`/artist/search-by-name/${name}`).then(
+export async function apiSearchArtistByName(name: string = '', pageNumber: number = 1, pageSize: number = 10) {
+    return $get<Artist[]>(`/artist/search-by-name/${name}?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
+}
+
+export async function toggleFollowArtist(artistIds: number[]) {
+    return $post(`/artist/toggle-follow`, {
+        idList: artistIds,
+    })
 }
 
 export async function apiSearchAlbumByName(name?: string) {

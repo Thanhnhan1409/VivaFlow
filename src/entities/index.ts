@@ -3,11 +3,12 @@ export type AlbumGroup = "single" | "album" | "appears_on" | "compilation"
 // Same as spotify API SimplifiedAlbumObject.album_type
 export type AlbumType = "album" | "single" | "compilation"
 
-export type ValidateType = 'email' | 'firstName' | 'lastName' | 'userName' | 'password' | 'confirmPassword';
+export type ValidateType = 'email' | 'firstName' | 'lastName' | 'username' | 'password' | 'confirmPassword';
 
 export type User = {
     id: number
     email: string
+    username: string
     fullname: string
     avatarImageUrl: string | null
     createdAt?: number | null

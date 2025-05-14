@@ -19,7 +19,7 @@ const PickArtistCard = ({ artist, handleClick }: IProps) => {
   }
   return (
     <div className="flex flex-col items-center gap-1 relative" onClick={handleCardClick}>
-      {isChosen && <IonIcon icon={checkmarkCircle} className="absolute text-3xl top-[-5px] right-[20px]" />}
+      {isChosen && <IonIcon icon={checkmarkCircle} className="absolute text-3xl top-[-5px] right-[15px]" />}
       <IonAvatar className={`w-18 h-auto`}>
         <img
           src={artist?.avatarImageUrl || RoseAlbum}

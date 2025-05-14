@@ -38,7 +38,7 @@ function Login() {
       const res = await apiLogin(loginData);
       console.log('res', res);
       setToken(res.accessToken);
-      history.push('/home');
+      history.push('/pick-artists');
     } catch (error) {
       console.log(error);
       setIsOpenAlert(true);
