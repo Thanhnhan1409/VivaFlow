@@ -2,6 +2,7 @@ import { IonAvatar, IonButton, IonButtons, IonContent, IonInput, IonModal } from
 import { forwardRef } from 'react'
 import { User } from '../../../entities';
 import './EditProfile.scss'
+import { RoseAlbum } from '@/assets';
 
 interface IProps {
   isShow?: boolean;
@@ -26,7 +27,7 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
         <div className="bg-image w-full h-full pt-30">
           <div className="flex items-center gap-4 flex-col">
             <IonAvatar className="w-[100px] h-auto mx-auto">
-              <img src={user?.avatarImageUrl || ''} alt="user" />
+              <img src={user?.avatarImageUrl || RoseAlbum} alt="user" />
             </IonAvatar>
             <IonButton shape="round" color={"medium"} onClick={onchangeAvatar}>
               Change avatar

@@ -7,10 +7,11 @@ import RecommendationCard from '../../components/song/RecommendationCard'
 import CustomSearchInput from '../../components/custom-input/CustomSearchInput';
 import ResultList from '../../components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { getAllAlbums, getAllArtists, getAllTracks } from '@/api';
-import { Album, Artist, Track } from '@/entities';
+import { getAllAlbums, getAllArtists, getAllTracks, getMyPlaylists } from '@/api';
+import { Album, Artist, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
 import LibraryCard from '@/components/play-list/LibraryCard';
+import { useAuthStore } from '@/store/auth.store';
 // import { useHistory } from 'react-router'
 
 // enum SegmentEnum {
@@ -23,6 +24,7 @@ const labelItems = [ 'Tracks', 'Artists', 'Albums']
 
 function HomePage() {
   const { setIsLoading } = useLoadingCommonStore();
+  const { signedIn } = useAuthStore();
   const [pagination, setPagination] = useState({
     pageNumber: 1,
     pageSize: 20
@@ -30,6 +32,7 @@ function HomePage() {
   const [trackList, setTrackList] = useState<Track[]>([]);
   const [artistList, setArtistList] = useState<Artist[]>([]);
   const [albumList, setAlbumList] = useState<Album[]>([]);
+  const [myPlayLists, setMyPlayLists] = useState<Playlist[]>([]);
   const [focused, setFocused] = useState(false);
 
   const getAllTracksData = async () => {
@@ -38,11 +41,15 @@ function HomePage() {
       const [trackRes, albumRes, artistRes] = await Promise.all([
         getAllTracks(pagination.pageNumber, pagination.pageSize),
         getAllAlbums(pagination.pageNumber, pagination.pageSize),
-        getAllArtists(pagination.pageNumber, pagination.pageSize)
+        getAllArtists(pagination.pageNumber, pagination.pageSize),
       ]);
       setTrackList(trackRes?.data);
       setAlbumList(albumRes?.data);
       setArtistList(artistRes?.data);
+      if (signedIn()) {
+        const myPlayListsRes = await getMyPlaylists();
+        setMyPlayLists(myPlayListsRes);
+      }
     } catch (error) {
       console.log(error);
     } finally {
@@ -127,17 +134,20 @@ function HomePage() {
           </IonSegmentContent>
         </IonSegmentView>
       </div>
-      
-      <div className="mt-4">
-        <div className="text-lg font-semibold my-4">Your Playlist</div>
-        <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
-          {
-            Array.from({ length: 10 }).map((_, index) => (
-              <PlayListCardItem key={index} />
-            ))
-          }
-        </div>
-      </div>
+      {
+        signedIn() && (
+          <div className="mt-4">
+            <div className="text-lg font-semibold my-4">Your Playlist</div>
+            <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
+              {
+                myPlayLists?.map((playList, index) => (
+                  <PlayListCardItem key={index} playList={playList}/>
+                ))
+              }
+            </div>
+          </div>
+        )
+      }
     </div>
   )
 }

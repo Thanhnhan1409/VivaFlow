@@ -1,22 +1,18 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { chevronBackOutline, createOutline } from 'ionicons/icons'
 import { RoseAlbum } from '../../assets'
-import { User } from '../../entities'
+import { Pivot_UserFavouriteTrack, Track } from '../../entities'
 import CardSongItem from '../../components/song/card-song'
 import EditProfileModal from './components/EditProfile'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Preferences } from '@capacitor/preferences'
-
-const fakeUser: User = {
-  id: 1,
-  email: 'example@example.com',
-  fullname: 'John Doe',
-  avatarImageUrl: RoseAlbum,
-  createdAt: null,
-  updatedAt: null,
-}
+import { useAuthStore } from '@/store/auth.store'
+import { getFavoriteTracks } from '@/api'
 
 function UserProfile() {
+  const { authUser } = useAuthStore();
+  const [likedTracks, setLikedTracks] = useState<Pivot_UserFavouriteTrack[]>([]);
+
   const modalRef = useRef<HTMLIonModalElement>(null);
   const handleOpenModal = () => {
     modalRef.current?.present();
@@ -25,6 +21,19 @@ function UserProfile() {
     await Preferences.remove({ key: "accessToken" })
     window.location.href = "/login"
   }
+
+  const getFavoriteTracksData = async () => {
+    try {
+      const res = await getFavoriteTracks();
+      setLikedTracks(res);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    getFavoriteTracksData();
+  }, []);
   return (
     <div className="bg-playlist-image h-full pb-[90px] text-white overflow-y-auto">
       <div className="relative w-full h-100 bg-cover bg-center overflow-hidden rounded-b-[30px]">
@@ -34,12 +43,12 @@ function UserProfile() {
             <IonIcon icon={createOutline} className="text-xl" />
           </IonButton> 
         </div>
-        <EditProfileModal ref={modalRef} user={fakeUser} />
-        <IonImg src={RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-5rem]"/>
+        <EditProfileModal ref={modalRef} user={authUser} />
+        <IonImg src={authUser?.avatarImageUrl || RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-5rem]"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 z-100 p-6 flex flex-col gap-4 w-full">
-          <div className="text-2xl bold">{fakeUser.fullname}</div>
-          <IonLabel>{fakeUser.email}</IonLabel>
+          <div className="text-2xl bold">{authUser?.username || authUser?.fullname}</div>
+          <IonLabel>{authUser?.email}</IonLabel>
           <div className="flex items-center gap-4 justify-between">
             <div className="flex flex-col flex-1">
               <IonLabel>Liked</IonLabel>
@@ -68,9 +77,14 @@ function UserProfile() {
         <IonLabel className="bold text-xl">Liked</IonLabel>
         <div className="w-full flex flex-col max-h-100 items-start overflow-y-auto gap-2 w-full mt-4">
           {
-            Array.from({ length: 10 }).map((_, index) => (
+            likedTracks?.length === 0 ? (
               <div className="w-full flex-1">
-                <CardSongItem key={index} />
+                <p className="text-center text-[#A5A5A5]">No liked songs</p>
+              </div>
+            )
+            : likedTracks?.map((item, index) => (
+              <div className="w-full flex-1">
+                <CardSongItem key={index} song={item?.track} />
               </div>
             ))
           }
