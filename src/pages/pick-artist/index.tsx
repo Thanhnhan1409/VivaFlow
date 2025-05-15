@@ -6,6 +6,7 @@ import { apiSearchArtistByName, toggleFollowArtist } from '@/api';
 import { useEffect, useState } from 'react';
 import { Artist } from '@/entities';
 import { useHistory } from 'react-router';
+import { debounce } from 'lodash';
 
 function PickArtistsPage() {
   const history = useHistory();
@@ -31,7 +32,7 @@ function PickArtistsPage() {
   const getArtistsData = async () => {
     try {
       const res = await apiSearchArtistByName(searchText, pagination.pageNumber, pagination.pageSize);
-      setArtistList(res?.data);
+      setArtistList(res?.data as Artist[]);
     } catch (error) {
       console.log(error);
     }
@@ -54,7 +55,7 @@ function PickArtistsPage() {
     <div className="container bg-playlist-image h-full relative z-100 overflow-y-auto" >
       <IonLabel><h1 className="pt-20 pb-4">Choose 3 or more artirsts you like.</h1></IonLabel>
       <CustomSearchInput
-        onIonInput={(event: Event) => setSearchText((event.target as HTMLInputElement).value)}
+        onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
         placeholder="Search for songs"
       />
       <div className="grid grid-cols-3 gap-4 pt-4">
@@ -73,4 +74,4 @@ function PickArtistsPage() {
   )
 }
 
-export default PickArtistsPage
+export default PickArtistsPage;

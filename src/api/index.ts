@@ -1,7 +1,7 @@
 import { $get, $post, $put } from "@/utils/axios"
-import { LoginDto, RegisterDto } from "./req.dto"
+import { LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
 import { LoginRespDto } from "./res.dto"
-import { Album, Artist, Pivot_UserFavouriteTrack, Playlist, Track, User } from "@/entities"
+import { Album, Artist, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
 
 export const apiLogin = async (payload: LoginDto) => {
     return $post<LoginRespDto>(`/auth/login`, {
@@ -19,13 +19,20 @@ export const getMe = async () => {
     return $get<User>(`/auth/me`).then((resp) => resp.data)
 }
 
+export const updateProfile = async (payload: UpdateUserDto ) => {
+    return $put<any>('/user/update-profile', {
+        ...payload
+    } ).then((resp) => resp.data)
+}
 // TRACKS
 
 /**
  * Get Recommendation by recent played tracks, if it's empty, get random most played tracks
  */
-export async function getAllTracks(pageNumber: number = 1, pageSize: number = 10) {
-    return $get<Track[]>(`/track?pageNumber=${pageNumber}&pageSize=${pageSize}`).then((resp) => resp.data)
+export async function getAllTracks(searchText: string, pageNumber: number = 1, pageSize: number = 10) {
+    return $get<ResponseData>(`/track?searchText=${searchText}&pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+        (resp) => resp.data
+    )
 }
 
 export async function getTracksInAlbum(albumId: number) {
@@ -174,13 +181,13 @@ export async function apiSearchTrackByLyrics(lyrics?: string) {
 }
 
 export async function getAllArtists(pageNumber: number = 1, pageSize: number = 10) {
-    return $get<Artist[]>(`/artist?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+    return $get<ResponseData>(`/artist?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
 }
 
 export async function apiSearchArtistByName(name: string = '', pageNumber: number = 1, pageSize: number = 10) {
-    return $get<Artist[]>(`/artist/search-by-name/${name}?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+    return $get<ResponseData>(`/artist/search-by-name/${name}?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
 }
@@ -204,7 +211,7 @@ export async function apiGetRecentPlayTracks() {
 }
 
 export async function getAllAlbums(pageNumber: number = 1, pageSize: number = 10) {
-    return $get<Album[]>(`/album?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
+    return $get<ResponseData>(`/album?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
 }

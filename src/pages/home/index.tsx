@@ -1,18 +1,19 @@
-import { use, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './style.scss'
-import { IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
-import PlayListCardItem from '../../components/play-list/CardItem'
-import CardSongItem from '../../components/song/card-song'
-import RecommendationCard from '../../components/song/RecommendationCard'
-import CustomSearchInput from '../../components/custom-input/CustomSearchInput';
-import ResultList from '../../components/song/ResultList';
+import { IonInfiniteScroll, IonInfiniteScrollContent, IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
+import PlayListCardItem from '@/components/play-list/CardItem'
+import CardSongItem from '@/components/song/card-song'
+import RecommendationCard from '@/components/song/RecommendationCard'
+import CustomSearchInput from '@/components/custom-input/CustomSearchInput';
+import ResultList from '@/components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
 import { getAllAlbums, getAllArtists, getAllTracks, getMyPlaylists } from '@/api';
 import { Album, Artist, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
 import LibraryCard from '@/components/play-list/LibraryCard';
 import { useAuthStore } from '@/store/auth.store';
-// import { useHistory } from 'react-router'
+import { useHistory } from 'react-router'
+import { debounce } from 'lodash';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -20,32 +21,34 @@ import { useAuthStore } from '@/store/auth.store';
 //   Track = "track",
 // }
 
-const labelItems = [ 'Tracks', 'Artists', 'Albums']
+const labelItems = [ 'Tracks', 'Artists']
 
 function HomePage() {
   const { setIsLoading } = useLoadingCommonStore();
   const { signedIn } = useAuthStore();
+  const history = useHistory()
+
   const [pagination, setPagination] = useState({
     pageNumber: 1,
     pageSize: 20
-  })
+  });
+  const [hasMore, setHasMore] = useState<boolean>(true);
   const [trackList, setTrackList] = useState<Track[]>([]);
   const [artistList, setArtistList] = useState<Artist[]>([]);
   const [albumList, setAlbumList] = useState<Album[]>([]);
   const [myPlayLists, setMyPlayLists] = useState<Playlist[]>([]);
-  const [focused, setFocused] = useState(false);
+  const [focused, setFocused] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>('');
 
-  const getAllTracksData = async () => {
+  const initData = async () => {
     try {
       setIsLoading(true);
-      const [trackRes, albumRes, artistRes] = await Promise.all([
-        getAllTracks(pagination.pageNumber, pagination.pageSize),
+      const [albumRes, artistRes] = await Promise.all([
         getAllAlbums(pagination.pageNumber, pagination.pageSize),
         getAllArtists(pagination.pageNumber, pagination.pageSize),
       ]);
-      setTrackList(trackRes?.data);
-      setAlbumList(albumRes?.data);
-      setArtistList(artistRes?.data);
+      setAlbumList(albumRes?.data as Album[]);
+      setArtistList(artistRes?.data as Artist[]);
       if (signedIn()) {
         const myPlayListsRes = await getMyPlaylists();
         setMyPlayLists(myPlayListsRes);
@@ -56,9 +59,44 @@ function HomePage() {
       setIsLoading(false);
     }
   }
+  const getTracksData = async (reset = false) => {
+    try {
+      const currentPage = reset ? 1 : pagination.pageNumber
+      const trackRes = await getAllTracks(searchText, pagination.pageNumber, pagination.pageSize);
+      if (trackRes?.data.length === 0) {
+        setHasMore(false);
+      } else {
+        if (reset) {
+          setTrackList(trackRes?.data as Track[])
+        } else {
+          setTrackList((prev) => [...prev, ...trackRes.data as Track[]])
+        }
+
+        setPagination((prev) => ({
+          ...prev,
+          pageNumber: currentPage + 1,
+        }))
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  const handleInfiniteScroll = (event: CustomEvent<void>) => {
+    getTracksData().then(() => {
+      ;(event.target as HTMLIonInfiniteScrollElement).complete()
+    })
+  }
+
+  const goToDetailPlaylist = (id: number) => {
+    history.push(`/playlist/${id}`)
+  }
   useEffect(() => {
-    getAllTracksData();
+    initData();
   }, []);
+  useEffect(() => {
+    getTracksData(true);
+  }, [searchText, pagination.pageNumber, pagination.pageSize]);
   return (
     <div className="container bg-home-image home-container relative">
       {/* <CardSongItem /> */}
@@ -74,6 +112,7 @@ function HomePage() {
           placeholder="Search for songs"
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
         />
       </div>
       {/* List result search */}
@@ -131,6 +170,12 @@ function HomePage() {
                 ))
               }
             </div>
+            <IonInfiniteScroll
+              onIonInfinite={handleInfiniteScroll}
+              disabled={!hasMore}
+            >
+              <IonInfiniteScrollContent loadingSpinner="bubbles"/>
+            </IonInfiniteScroll>
           </IonSegmentContent>
         </IonSegmentView>
       </div>
@@ -141,13 +186,29 @@ function HomePage() {
             <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
               {
                 myPlayLists?.map((playList, index) => (
-                  <PlayListCardItem key={index} playList={playList}/>
+                  <PlayListCardItem key={index} playList={playList} handleClick={goToDetailPlaylist}/>
                 ))
               }
             </div>
           </div>
         )
       }
+      <div className="mt-4">
+        <div className="text-lg font-semibold my-4">Albums</div>
+        <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
+          {
+            albumList?.map((album) => (
+              <LibraryCard
+                id={album.id}
+                key={album.id}
+                title={album.title}
+                subTitle={album.artist?.name}
+                imgUrl={album?.coverImageUrl || ''}
+              />
+            ))
+          }
+        </div>
+      </div>
     </div>
   )
 }
