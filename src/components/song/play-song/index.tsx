@@ -143,7 +143,7 @@ function PlaySongItemModal() {
             onClick={onCloseModal}
           />
           <span className="text-lg font-bold">
-            {currentSlide === 0 ? 'You Right' : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
+            {currentSlide === 0 ? currentSong?.title : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
           </span>
           <IonIcon className="text-lg cursor-pointer" icon={ellipsisHorizontalOutline} />
         </div>
@@ -192,7 +192,7 @@ function PlaySongItemModal() {
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image flex flex-col gap-4 w-full bg-image h-full px-4 py-25 related-songs">
+            <div className="bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
               {/* <div className="text-white text-lg font-bold pb-8 text-start">
                 Related songs
               </div> */}

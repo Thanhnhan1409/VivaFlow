@@ -170,14 +170,24 @@ function HomePage() {
                 ))
               }
             </div>
-            <IonInfiniteScroll
+            {/* <IonInfiniteScroll
               onIonInfinite={handleInfiniteScroll}
               disabled={!hasMore}
             >
               <IonInfiniteScrollContent loadingSpinner="bubbles"/>
-            </IonInfiniteScroll>
+            </IonInfiniteScroll> */}
           </IonSegmentContent>
         </IonSegmentView>
+      </div>
+      <div className="mt-4">
+        <div className="text-lg font-semibold my-4">Albums</div>
+        <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-4">
+          {
+            albumList?.map((album) => (
+              <PlayListCardItem key={album.id} data={album} handleClick={goToDetailPlaylist}/>
+            ))
+          }
+        </div>
       </div>
       {
         signedIn() && (
@@ -186,29 +196,13 @@ function HomePage() {
             <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
               {
                 myPlayLists?.map((playList, index) => (
-                  <PlayListCardItem key={index} playList={playList} handleClick={goToDetailPlaylist}/>
+                  <PlayListCardItem key={index} data={playList} handleClick={goToDetailPlaylist}/>
                 ))
               }
             </div>
           </div>
         )
       }
-      <div className="mt-4">
-        <div className="text-lg font-semibold my-4">Albums</div>
-        <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
-          {
-            albumList?.map((album) => (
-              <LibraryCard
-                id={album.id}
-                key={album.id}
-                title={album.title}
-                subTitle={album.artist?.name}
-                imgUrl={album?.coverImageUrl || ''}
-              />
-            ))
-          }
-        </div>
-      </div>
     </div>
   )
 }

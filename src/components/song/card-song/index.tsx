@@ -22,7 +22,7 @@ function DisplayItem({song}: ICardSongItemProps) {
       />
       <div className="flex flex-col items-start justify-center max-w-3/4">
         <div className="truncate w-full">{song?.title}</div>
-        <div className="truncate w-full text-sm text-grey">
+        <div className="truncate w-full text-sm text-grey text-start">
           {song?.artistNames}
         </div>
       </div>

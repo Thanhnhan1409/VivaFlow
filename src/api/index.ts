@@ -198,6 +198,10 @@ export async function toggleFollowArtist(artistIds: number[]) {
     })
 }
 
+export async function getFollowedArtists() {
+    return $get<Artist[]>(`/artist/followed`).then((resp) => resp.data)
+}
+
 export async function apiSearchAlbumByName(name?: string) {
     if (!name?.length) {
         return []

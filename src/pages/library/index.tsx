@@ -6,8 +6,8 @@ import ArtistCard from '../../components/artist/ArtistCard'
 import { useEffect, useRef, useState } from 'react'
 import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
-import { Playlist } from '@/entities'
-import { getMyPlaylists } from '@/api'
+import { Artist, Playlist } from '@/entities'
+import { getFollowedArtists, getMyPlaylists } from '@/api'
 
 function LibraryPage() {
   
@@ -20,10 +20,15 @@ function LibraryPage() {
   }
 
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [artists, setArtists] = useState<Artist[]>([]);
   const getPlaylistsData = async () => {
     try {
-      const res = await getMyPlaylists();
-      setPlaylists(res);
+      const [playListsRes, artistsRes ] = await Promise.all([
+        getMyPlaylists(),
+        getFollowedArtists()
+      ]) 
+      setPlaylists(playListsRes);
+      setArtists(artistsRes);
     } catch (error) {
       console.log(error);
     }
@@ -50,7 +55,7 @@ function LibraryPage() {
       <div className="mt-[116px]">
         <div className="mt-2">
           <IonLabel className="text-lg font-semibold">Playlists</IonLabel>
-          <div className="flex flex-col gap-2 mt-4">
+          <div className="flex flex-col gap-3 mt-4">
             {
               playlists?.map((item) => (
                 <LibraryCard
@@ -64,12 +69,13 @@ function LibraryPage() {
             }
           </div>
         </div>
-        <div className="mt-2">
+        <div className="my-2">
           <IonLabel className="text-lg font-semibold">Artists</IonLabel>
           <div className="flex flex-col gap-2 mt-4">
             {
-              Array.from({ length: 3 }, (_, index) => (
-                <ArtistCard key={index} />
+              artists?.length === 0 ? <div className="text-center text-gray-500">No artists found</div>
+              : artists?.map((artist, index) => (
+                <ArtistCard key={index} artist={artist}/>
               ))
             }
           </div>

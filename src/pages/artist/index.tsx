@@ -49,7 +49,7 @@ function ArtistPage() {
       {/*<div className="px-[20px] pt-6">
         <IonLabel>Albums</IonLabel>
         <div className="flex items-start overflow-x-auto gap-4 w-full flex-nowrap py-4">
-           <PlayListCardItem />
+          <PlayListCardItem />
           <PlayListCardItem />
           <PlayListCardItem /> 
         </div>

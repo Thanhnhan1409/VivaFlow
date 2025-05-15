@@ -1,9 +1,10 @@
 import { IonAvatar, IonButton, IonContent, IonInput, IonModal } from '@ionic/react'
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { User } from '../../../entities';
 import './EditProfile.scss'
 import { RoseAlbum } from '@/assets';
 import { updateProfile } from '@/api';
+import { UpdateUserDto } from '@/api/req.dto';
 
 interface IProps {
   isShow?: boolean;
@@ -11,9 +12,10 @@ interface IProps {
 }
 
 const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) => {
+  const [updateUser, setUpdateUser] = useState<UpdateUserDto>(user);
   const confirm = async () => {
     try {
-      const res = await updateProfile({...user});
+      const res = await updateProfile({...updateUser});
       console.log(res);
       (ref as any)?.current?.dismiss();
     } catch (error) {
@@ -40,9 +42,22 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
             </IonButton>
           </div>
           <div className="px-4 py-10 flex flex-col gap-4">
-            <IonInput className="text-[#fff]" label="Full Name" value={user?.fullname} />
-            <IonInput label="Email" value={user?.email} />
-            <IonInput label="Username" value={user?.username} />
+            <IonInput
+              className="text-[#fff]"
+              label="Full Name"
+              value={updateUser?.fullname}
+              onIonInput={(e) => setUpdateUser((prev) => ({ ...prev, fullname: e.target.value as string }))}
+            />
+            <IonInput
+              label="Email"
+              value={updateUser?.email}
+              onIonInput={(e) => setUpdateUser((prev) => ({ ...prev, email: e.target.value as string }))}
+            />
+            <IonInput
+              label="Username"
+              value={updateUser?.username}
+              onIonInput={(e) => setUpdateUser((prev) => ({ ...prev, username: e.target.value as string }))}
+            />
           </div>
           <div className="px-4 py-10 flex items-center gap-4">
             <IonButton onClick={onWillDismiss} shape="round" color={"light"} className="flex-1">
