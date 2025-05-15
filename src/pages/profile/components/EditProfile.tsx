@@ -1,21 +1,27 @@
-import { IonAvatar, IonButton, IonButtons, IonContent, IonInput, IonModal } from '@ionic/react'
+import { IonAvatar, IonButton, IonContent, IonInput, IonModal } from '@ionic/react'
 import { forwardRef } from 'react'
 import { User } from '../../../entities';
 import './EditProfile.scss'
 import { RoseAlbum } from '@/assets';
+import { updateProfile } from '@/api';
 
 interface IProps {
   isShow?: boolean;
-  user?: User;
+  user: User;
 }
 
 const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) => {
-  const confirm = () => {
-    (ref as any)?.current?.dismiss();
+  const confirm = async () => {
+    try {
+      const res = await updateProfile({...user});
+      console.log(res);
+      (ref as any)?.current?.dismiss();
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const onWillDismiss = () => {
-    // Optional logic when dismissing
     (ref as any)?.current?.dismiss();
   };
   const onchangeAvatar = () => {
@@ -36,6 +42,7 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
           <div className="px-4 py-10 flex flex-col gap-4">
             <IonInput className="text-[#fff]" label="Full Name" value={user?.fullname} />
             <IonInput label="Email" value={user?.email} />
+            <IonInput label="Username" value={user?.username} />
           </div>
           <div className="px-4 py-10 flex items-center gap-4">
             <IonButton onClick={onWillDismiss} shape="round" color={"light"} className="flex-1">
@@ -44,7 +51,6 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
             <IonButton onClick={confirm} shape="round" expand="block" className="flex-1">
               Save
             </IonButton>
-
           </div>
         </div>
       </IonContent>

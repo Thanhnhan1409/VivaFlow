@@ -151,3 +151,13 @@ export type Lyrics = {
 
     track?: Track
 }
+
+export type ResponseData = {
+    data: Track[] | Album[] | Artist[];
+    meta: {
+        total: number,
+        page: number,
+        limit: number,
+        totalPages: number
+    }
+}

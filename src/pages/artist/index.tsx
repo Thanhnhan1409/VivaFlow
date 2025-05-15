@@ -2,10 +2,9 @@ import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { useEffect, useState } from 'react'
 import { RoseAlbum } from '../../assets'
 import { chevronBackOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
-import PlayListCardItem from '../../components/play-list/CardItem'
 import CardSongItem from '../../components/song/card-song'
 import { useHistory, useParams } from 'react-router'
-import { Artist, Track } from '@/entities'
+import { Artist } from '@/entities'
 import { getTracksOfArtist } from '@/api'
 
 function ArtistPage() {

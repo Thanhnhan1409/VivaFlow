@@ -11,3 +11,9 @@ export type LoginDto = {
   email: string
   password: string
 }
+
+export type UpdateUserDto = {
+  email: string
+  fullname: string
+  username: string
+}

@@ -3,12 +3,12 @@ import { RoseAlbum } from '../../assets'
 
 interface IPlayListCardItemProps {
   playList: Playlist
-  onClick?: (id: number) => void;
+  handleClick: (id: number) => void;
 }
 
-function PlayListCardItem({playList, onClick}: IPlayListCardItemProps) {
+function PlayListCardItem({playList, handleClick}: IPlayListCardItemProps) {
   return (
-    <div className="flex flex-col gap-2 w-[208px] flex-shrink-0">
+    <div className="flex flex-col gap-2 w-[208px] flex-shrink-0" onClick={() => handleClick(playList.id)}>
       <img
         src={playList?.coverImageUrl || RoseAlbum}
         alt="album"
