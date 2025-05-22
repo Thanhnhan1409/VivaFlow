@@ -2,6 +2,8 @@ import { $get, $post, $put } from "@/utils/axios"
 import { LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
 import { LoginRespDto } from "./res.dto"
 import { Album, Artist, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
+import { $recommendationPost } from "@/utils/recommendationAxios"
+import { $searchGet } from "@/utils/searchAxios"
 
 export const apiLogin = async (payload: LoginDto) => {
     return $post<LoginRespDto>(`/auth/login`, {
@@ -240,4 +242,24 @@ export async function likeTrack(trackId: number) {
         trackId,
         toggleOn: 1,
     })
+}
+
+// Recommendation api
+export async function getRecommendationArtists(artistId: string) {
+    return $recommendationPost<string>(`/recommend-similar-artists`, {
+        artistId,
+    }).then((resp) => resp.data)
+}
+
+export async function getRecommendationTracks(trackIds: string[]) {
+    return $recommendationPost<string>(`/recommend-similar-tracks`, {
+        trackIds,
+    }).then((resp) => resp.data)
+}
+
+//search api
+export async function searchTracksByLyrics(lyrics: string, pageSize: number = 10) {
+    return $searchGet<ResponseData>(`/search-track-by-lyrics?query=${lyrics}&limit=${pageSize}`).then(
+        (resp) => resp.data
+    )
 }
