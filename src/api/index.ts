@@ -1,7 +1,7 @@
 import { $get, $post, $put } from "@/utils/axios"
 import { LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
 import { LoginRespDto } from "./res.dto"
-import { Album, Artist, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
+import { Album, Artist, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
 
 export const apiLogin = async (payload: LoginDto) => {
     return $post<LoginRespDto>(`/auth/login`, {
@@ -107,6 +107,10 @@ export async function apiGetTrackById(trackId: number) {
     return $get<Track>(`/track/${trackId}`).then((resp) => resp.data)
 }
 
+export async function apiGetLyricsById(trackId: number) {
+    return $get<Lyrics>(`/track/get-lyrics/${trackId}`).then((resp) => resp.data)
+}
+
 export async function apiTrackListenToTrack(trackId: number) {
     return $post(`/track/${trackId}/listen`)
 }
@@ -196,6 +200,10 @@ export async function toggleFollowArtist(artistIds: number[]) {
     return $post(`/artist/toggle-follow`, {
         idList: artistIds,
     })
+}
+
+export async function getFollowedArtists() {
+    return $get<Artist[]>(`/artist/followed`).then((resp) => resp.data)
 }
 
 export async function apiSearchAlbumByName(name?: string) {

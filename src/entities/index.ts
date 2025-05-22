@@ -77,6 +77,7 @@ export type Track = {
     listenCount: number
     albumId: number
     audioId: number | null
+    previewAudioUrl: string
 
     isFavourite?: 0 | 1
 

@@ -4,7 +4,7 @@ import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
-import { apiGetTrackById } from '@/api';
+import { apiGetLyricsById, apiGetTrackById } from '@/api';
 
 interface ICardSongItemProps {
   song?: Track;
@@ -21,8 +21,8 @@ function DisplayItem({song}: ICardSongItemProps) {
         className="object-cover w-[50px] h-[50px] overflow-hidden rounded"
       />
       <div className="flex flex-col items-start justify-center max-w-3/4">
-        <div className="truncate w-full">{song?.title}</div>
-        <div className="truncate w-full text-sm text-grey">
+        <div className="truncate w-full text-start">{song?.title}</div>
+        <div className="truncate w-full text-sm text-grey text-start">
           {song?.artistNames}
         </div>
       </div>
@@ -33,7 +33,7 @@ function DisplayItem({song}: ICardSongItemProps) {
 function CardSongItem({song}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const {isOpenSongModal, setIsOpenSongModal, setCurrentSong} = useSongModalStore()
+  const {isOpenSongModal, setIsOpenSongModal, setCurrentSong, setCurrentLyrics} = useSongModalStore()
   const actionButtons = [
     {
       text: 
@@ -67,8 +67,12 @@ function CardSongItem({song}: ICardSongItemProps) {
     }
 
     try {
-      const res = await apiGetTrackById(song?.id || -1);
-      setCurrentSong(res);
+      const [trackRes, lyricRes] = await Promise.all([
+        apiGetTrackById(song?.id || -1),
+        apiGetLyricsById(song?.id || -1),
+      ])
+      setCurrentSong(trackRes);
+      setCurrentLyrics(lyricRes);
     } catch (error) {
       console.error(error);
     }

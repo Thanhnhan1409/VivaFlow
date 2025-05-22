@@ -74,7 +74,7 @@ function PlaySongItemModal() {
   const modalContentRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
-  const { isOpenSongModal, setIsOpenSongModal, currentSong } = useSongModalStore();
+  const { isOpenSongModal, setIsOpenSongModal, currentSong, currentLyrics } = useSongModalStore();
 
   const togglePlay = () => {
     setIsPlay(!isPlay);
@@ -143,7 +143,7 @@ function PlaySongItemModal() {
             onClick={onCloseModal}
           />
           <span className="text-lg font-bold">
-            {currentSlide === 0 ? 'You Right' : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
+            {currentSlide === 0 ? currentSong?.title : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
           </span>
           <IonIcon className="text-lg cursor-pointer" icon={ellipsisHorizontalOutline} />
         </div>
@@ -166,7 +166,7 @@ function PlaySongItemModal() {
                 </div>
                 <IonIcon className="text-2xl" icon={heartOutline} />
               </div>
-              <ProgressBar
+              {/* <ProgressBar
                 currentTime={1232}
                 duration={123}
                 onChangeProgress={(newValue) => {
@@ -175,7 +175,10 @@ function PlaySongItemModal() {
                   // store.setCurrentTime(newTime)
                   // audioRef.current?.fastSeek(newTime)
                 }}
-              />
+              /> */}
+              <div className="relative z-100 w-full h-[30px]">
+                <audio className="relative z-100 w-full h-[30px]" src={currentSong?.previewAudioUrl} />
+              </div>
               <div className="flex items-center justify-between">
                 <IonIcon icon={shuffle} className="text-2xl" />
                 <div className="flex items-center justify-between gap-8" onClick={togglePlay}>
@@ -192,7 +195,7 @@ function PlaySongItemModal() {
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image flex flex-col gap-4 w-full bg-image h-full px-4 py-25 related-songs">
+            <div className="bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
               {/* <div className="text-white text-lg font-bold pb-8 text-start">
                 Related songs
               </div> */}
@@ -204,8 +207,12 @@ function PlaySongItemModal() {
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image h-[100vh] w-full py-25">
-              Slider 3
+            <div className="bg-image h-[100vh] w-full py-25 px-4">
+              {currentLyrics?.content.split('\n').map((line, index) => (
+                <div key={index} className="text-white text-lg font-bold pb-4 text-start">
+                  {line}
+                </div>
+              ))} 
             </div>
           </SwiperSlide>
         </Swiper>

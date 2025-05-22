@@ -35,11 +35,13 @@ import UserProfile from "./pages/profile";
 import LoadingScreen from "./components/loading/LoadingScreen";
 import { useLoadingCommonStore } from "./store/loading.store";
 import PickArtistsPage from "./pages/pick-artist";
+import { useAuthStore } from "./store/auth.store";
 
 setupIonicReact();
 
 function App() {
   const { isLoading } = useLoadingCommonStore();
+  const {signedIn} = useAuthStore();
   return (
     <IonApp>
       <IonReactRouter>
@@ -76,10 +78,10 @@ function App() {
               <IonLabel>Search</IonLabel>
             </IonTabButton>
             
-            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
+            { signedIn() && <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
               <IonIcon icon={radio} />
               <IonLabel>Profile</IonLabel>
-            </IonTabButton>
+            </IonTabButton>}
           </IonTabBar>
         </IonTabs>
       </IonReactRouter>
