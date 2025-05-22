@@ -181,7 +181,7 @@ function HomePage() {
       </div>
       <div className="mt-4">
         <div className="text-lg font-semibold my-4">Albums</div>
-        <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-4">
+        <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 ${ signedIn() ? 'mb-4' : 'mb-20'}`}>
           {
             albumList?.map((album) => (
               <PlayListCardItem key={album.id} data={album} handleClick={goToDetailPlaylist}/>
