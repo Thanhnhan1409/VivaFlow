@@ -27,7 +27,6 @@ import Register from './pages/auth/register';
 import "./themes/common.css";
 import { library, playCircle, radio, search } from "ionicons/icons";
 import DisplaySong from "./components/song/display-song";
-import PlaySongItemModal from "./components/song/play-song";
 import PlayListPage from "./pages/play-list";
 import LibraryPage from "./pages/library";
 import ArtistPage from "./pages/artist";
@@ -42,6 +41,7 @@ setupIonicReact();
 function App() {
   const { isLoading } = useLoadingCommonStore();
   const {signedIn} = useAuthStore();
+  document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
   return (
     <IonApp>
       <IonReactRouter>
@@ -61,7 +61,6 @@ function App() {
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
             <DisplaySong />
           </div>
-          <PlaySongItemModal />
           <IonTabBar className="bg-black h-[70px]" slot="bottom">
             <IonTabButton className="bg-black bg-opacity-10 py-4" tab="home" href="/home">
               <IonIcon icon={playCircle} />

@@ -81,13 +81,6 @@ function HomePage() {
       console.log(error);
     }
   }
-
-  const handleInfiniteScroll = (event: CustomEvent<void>) => {
-    getTracksData().then(() => {
-      ;(event.target as HTMLIonInfiniteScrollElement).complete()
-    })
-  }
-
   const goToDetailPlaylist = (id: number) => {
     history.push(`/playlist/${id}`)
   }
@@ -170,12 +163,6 @@ function HomePage() {
                 ))
               }
             </div>
-            {/* <IonInfiniteScroll
-              onIonInfinite={handleInfiniteScroll}
-              disabled={!hasMore}
-            >
-              <IonInfiniteScrollContent loadingSpinner="bubbles"/>
-            </IonInfiniteScroll> */}
           </IonSegmentContent>
         </IonSegmentView>
       </div>

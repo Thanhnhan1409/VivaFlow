@@ -33,7 +33,7 @@ function DisplayItem({song}: ICardSongItemProps) {
 function CardSongItem({song}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const {isOpenSongModal, setIsOpenSongModal, setCurrentSong, setCurrentLyrics} = useSongModalStore()
+  const {setCurrentSong, setCurrentLyrics} = useSongModalStore()
   const actionButtons = [
     {
       text: 
@@ -62,15 +62,17 @@ function CardSongItem({song}: ICardSongItemProps) {
 
   const handleOpenModel = async (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     e.stopPropagation();
-    if(!isOpenSongModal) {
-      setIsOpenSongModal(true);
-    }
+    // if(!isOpenSongModal) {
+    //   setIsOpenSongModal(true);
+    //   document.getElementById('modalSong')?.style.setProperty('visibility', 'visible');
+    // }
 
     try {
       const [trackRes, lyricRes] = await Promise.all([
         apiGetTrackById(song?.id || -1),
         apiGetLyricsById(song?.id || -1),
       ])
+      localStorage.setItem('currentSong', JSON.stringify(trackRes));
       setCurrentSong(trackRes);
       setCurrentLyrics(lyricRes);
     } catch (error) {
@@ -79,7 +81,6 @@ function CardSongItem({song}: ICardSongItemProps) {
   }
   return (
     <div className="py-2 flex items-center justify-between text-white rounded-lg" onMouseDown={(e) => handleOpenModel(e)}>
-      {/* {isOpenSongPlayer && (<PlaySongItemModal isOpen={isOpenSongPlayer} onClose={handleCloseModal} />)} */}
       <DisplayItem song={song} />
       <div>
         <IonIcon
