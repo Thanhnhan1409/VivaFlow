@@ -39,7 +39,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
             icon={chevronBackOutline}
             onClick={onCloseModal}
           />
-          <span className="text-lg font-bold">
+          <span className="text-lg font-bold text-center">
             {currentSlide === 0 ? currentSong?.title : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
           </span>
           <IonIcon className="text-lg cursor-pointer" icon={ellipsisHorizontalOutline} />

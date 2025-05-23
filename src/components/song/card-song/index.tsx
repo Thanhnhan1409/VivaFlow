@@ -4,7 +4,7 @@ import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
-import { apiGetLyricsById, apiGetTrackById } from '@/api';
+import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack } from '@/api';
 
 interface ICardSongItemProps {
   song?: Track;
@@ -71,6 +71,7 @@ function CardSongItem({song}: ICardSongItemProps) {
       const [trackRes, lyricRes] = await Promise.all([
         apiGetTrackById(song?.id || -1),
         apiGetLyricsById(song?.id || -1),
+        apiTrackListenToTrack(song?.id || -1)
       ])
       localStorage.setItem('currentSong', JSON.stringify(trackRes));
       setCurrentSong(trackRes);

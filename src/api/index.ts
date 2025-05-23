@@ -1,7 +1,7 @@
 import { $get, $post, $put } from "@/utils/axios"
-import { LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
-import { LoginRespDto } from "./res.dto"
-import { Album, Artist, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
+import { FindManyTrackQueryDto, LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
+import { LoginRespDto, RecommendationRespDto } from "./res.dto"
+import { Album, Artist, FindManyArtistQueryDto, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
 import { $recommendationPost } from "@/utils/recommendationAxios"
 import { $searchGet } from "@/utils/searchAxios"
 
@@ -35,6 +35,28 @@ export async function getAllTracks(searchText: string, pageNumber: number = 1, p
     return $get<ResponseData>(`/track?searchText=${searchText}&pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
+}
+
+export async function getTracksByConditions(payload: FindManyTrackQueryDto) {
+    const query = new URLSearchParams();
+
+    if (payload.ids?.length) {
+        payload.ids.forEach(id => query.append('ids', id.toString()));
+    }
+
+    if (payload.spotifyIds?.length) {
+        payload.spotifyIds.forEach(id => query.append('spotifyIds', id));
+    }
+
+    if (payload.pageNumber != null) {
+        query.append('pageNumber', payload.pageNumber.toString());
+    }
+
+    if (payload.pageSize != null) {
+        query.append('pageSize', payload.pageSize.toString());
+    }
+    const queryString = query.toString();
+    return $get<ResponseData>(`/track/get-many-by-query?${queryString}`).then((resp) => resp.data)
 }
 
 export async function getTracksInAlbum(albumId: number) {
@@ -192,6 +214,28 @@ export async function getAllArtists(pageNumber: number = 1, pageSize: number = 1
     )
 }
 
+export async function getAllArtistsByConditions(payload: FindManyArtistQueryDto) {
+    const query = new URLSearchParams();
+
+    if (payload.ids?.length) {
+        payload.ids.forEach(id => query.append('ids', id.toString()));
+    }
+
+    if (payload.spotifyIds?.length) {
+        payload.spotifyIds.forEach(id => query.append('spotifyIds', id));
+    }
+
+    if (payload.page != null) {
+        query.append('page', payload.page.toString());
+    }
+
+    if (payload.pageSize != null) {
+        query.append('pageSize', payload.pageSize.toString());
+    }
+    const queryString = query.toString();
+    return $get<ResponseData>(`/artist/find-many?${queryString}`).then((resp) => resp.data)
+}
+
 export async function apiSearchArtistByName(name: string = '', pageNumber: number = 1, pageSize: number = 10) {
     return $get<ResponseData>(`/artist/search-by-name/${name}?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
@@ -246,13 +290,13 @@ export async function likeTrack(trackId: number) {
 
 // Recommendation api
 export async function getRecommendationArtists(artistId: string) {
-    return $recommendationPost<string>(`/recommend-similar-artists`, {
+    return $recommendationPost<RecommendationRespDto>(`/recommend-similar-artists`, {
         artistId,
     }).then((resp) => resp.data)
 }
 
 export async function getRecommendationTracks(trackIds: string[]) {
-    return $recommendationPost<string>(`/recommend-similar-tracks`, {
+    return $recommendationPost<RecommendationRespDto>(`/recommend-similar-tracks`, {
         trackIds,
     }).then((resp) => resp.data)
 }

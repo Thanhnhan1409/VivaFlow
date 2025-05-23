@@ -50,13 +50,13 @@ function PickArtistsPage() {
 
   useEffect(() => {
     getArtistsData();
-  }, []);
+  }, [searchText]);
   return (
     <div className="container bg-playlist-image h-full relative z-100 overflow-y-auto" >
-      <IonLabel><h1 className="pt-20 pb-4">Choose 3 or more artirsts you like.</h1></IonLabel>
+      <IonLabel><h1 className="pt-20 pb-4">Choose 1 or more artirsts you like.</h1></IonLabel>
       <CustomSearchInput
         onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
-        placeholder="Search for songs"
+        placeholder="Search for artists"
       />
       <div className="grid grid-cols-3 gap-4 pt-4">
         {
@@ -66,7 +66,7 @@ function PickArtistsPage() {
         }
       </div>
       {
-        pickedArtists.length > 2 && (<div className="fixed bottom-0 w-full text-center left-0 bg-[#000]/20 h-[120px] bg-opacity-60 pt-4">
+        pickedArtists.length && (<div className="fixed bottom-0 w-full text-center left-0 bg-[#000]/20 h-[120px] bg-opacity-60 pt-4">
           <IonButton shape="round" onMouseDown={handlePickDone}>Done</IonButton>
         </div>)
       }

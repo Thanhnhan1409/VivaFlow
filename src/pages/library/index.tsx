@@ -6,8 +6,9 @@ import ArtistCard from '../../components/artist/ArtistCard'
 import { useEffect, useRef, useState } from 'react'
 import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
-import { Artist, Playlist } from '@/entities'
-import { getFollowedArtists, getMyPlaylists } from '@/api'
+import { Playlist } from '@/entities'
+import { getMyPlaylists } from '@/api'
+import { useFollowedArtistStore } from '@/store/followedArtist.store'
 
 function LibraryPage() {
   
@@ -19,19 +20,21 @@ function LibraryPage() {
     //creat play list
   }
 
+  const { artists } = useFollowedArtistStore();
+
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
-  const [artists, setArtists] = useState<Artist[]>([]);
   const getPlaylistsData = async () => {
     try {
-      const [playListsRes, artistsRes ] = await Promise.all([
-        getMyPlaylists(),
-        getFollowedArtists()
+      const [playListsRes, ] = await Promise.all([
+        getMyPlaylists()
       ]) 
       setPlaylists(playListsRes);
-      setArtists(artistsRes);
     } catch (error) {
       console.log(error);
     }
+  }
+  const openModal = () => {
+    modal.current?.present();
   }
   useEffect(() => {
     getPlaylistsData();
@@ -57,7 +60,7 @@ function LibraryPage() {
           <IonLabel className="text-lg font-semibold">Playlists</IonLabel>
           <div className="flex flex-col gap-3 mt-4">
             {
-              playlists?.map((item) => (
+              playlists.length ? playlists?.map((item) => (
                 <LibraryCard
                   key={item.id}
                   id={item.id}
@@ -65,7 +68,9 @@ function LibraryPage() {
                   subTitle={playlists.length + ' songs'}
                   imgUrl={item.coverImageUrl || RoseAlbum}
                 />
-              ))
+              )) : (
+                <IonButton shape="round" className="my-6" onClick={openModal}>Create a playlist</IonButton>
+              )
             }
           </div>
         </div>
