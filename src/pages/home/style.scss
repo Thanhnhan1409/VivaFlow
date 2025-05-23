@@ -51,3 +51,52 @@
     }
   }
 }
+
+.search-options-container {
+  padding: 16px;
+}
+
+.custom-radio-group {
+  display: flex;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.custom-radio-option {
+  flex: 1;
+  padding: .5rem 1rem;
+  text-align: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #e4e4e4;
+  &.option-name {
+    border: 1px solid #ccc;
+    border-left: none;
+    border-radius: 0 1rem 1rem 0;
+  }
+  &.option-lyrics {
+    border: 1px solid #ccc;
+    border-right: none;
+    border-radius: 1rem 0 0 1rem;
+  }
+}
+
+.custom-radio-option.selected {
+  background-color: #8a2be2; /* Purple color */
+  color: white;
+  font-weight: 500;
+  border: none;
+}
+
+.hidden-radio {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
