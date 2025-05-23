@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { MouseEvent, useEffect, useRef, useState } from 'react'
 import './style.scss'
-import { IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
+import { IonLabel, IonRadio, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
 import PlayListCardItem from '@/components/play-list/CardItem'
 import CardSongItem from '@/components/song/card-song'
 import RecommendationCard from '@/components/song/RecommendationCard'
 import CustomSearchInput from '@/components/custom-input/CustomSearchInput';
 import ResultList from '@/components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist } from '@/api';
+import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist, searchTracksByLyrics } from '@/api';
 import { Album, Artist, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
 import LibraryCard from '@/components/play-list/LibraryCard';
@@ -31,12 +31,14 @@ function HomePage() {
   const { signedIn } = useAuthStore();
   const history = useHistory()
 
+  const searchRef = useRef<HTMLDivElement | null>(null);
   const [pagination, setPagination] = useState({
     pageNumber: 1,
     pageSize: 20
   });
   const [hasMore, setHasMore] = useState<boolean>(true);
   const [focused, setFocused] = useState<boolean>(false);
+  const [searchType, setSearchType] = useState<string>('name');
 
   const [searchText, setSearchText] = useState<string>('');
   const [trackList, setTrackList] = useState<Track[]>([]);
@@ -45,6 +47,7 @@ function HomePage() {
   const [myPlayLists, setMyPlayLists] = useState<Playlist[]>([]);
   const [suggestedArtists, setSuggestedArtists] = useState<Artist[]>([]);
   const [suggestedTracks, setSuggestedTracks] = useState<Track[]>([]);
+  const [searchList, setSearchList] = useState<Track[]>([]);
 
   const initData = async () => {
     try {
@@ -100,8 +103,10 @@ function HomePage() {
       } else {
         if (reset) {
           setTrackList(trackRes?.data as Track[])
+          setSearchList(trackRes?.data as Track[])
         } else {
           setTrackList((prev) => [...prev, ...trackRes.data as Track[]])
+          setSearchList((prev) => [...prev, ...trackRes.data as Track[]])
         }
 
         setPagination((prev) => ({
@@ -116,11 +121,52 @@ function HomePage() {
   const goToDetailPlaylist = (id: number) => {
     history.push(`/playlist/${id}`)
   }
+
+  const getTracksByLyrics = async () => {
+    try {
+      const { result } = await searchTracksByLyrics(searchText);
+      const tracksRes = await getTracksByConditions({
+        spotifyIds: result,
+      });
+      setSearchList(tracksRes.data as Track[]);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  const changeType = (e: React.PointerEvent<HTMLDivElement>, type: string) => {
+    e.stopPropagation();
+    setSearchType(type);
+    setFocused(true);
+  }
+
+  
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!searchRef.current) return;
+  
+      if (searchRef.current.contains(event.target as Node)) {
+        setFocused(true);
+      } else {
+        setFocused(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside as unknown as EventListener);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside as unknown as EventListener);
+    };
+  }, []);
+
   useEffect(() => {
     initData();
   }, []);
   useEffect(() => {
-    getTracksData(true);
+    if(searchType === 'name') {
+      getTracksData(true);
+    } else {
+      getTracksByLyrics();
+    }
   }, [searchText, pagination.pageNumber, pagination.pageSize]);
   return (
     <div className="container bg-home-image home-container relative">
@@ -133,26 +179,55 @@ function HomePage() {
           focused ? 'top-10' : 'top-[155px] -translate-y-1/2'
         }`}
       >
-        <CustomSearchInput
-          placeholder="Search for songs"
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
-        />
-      </div>
-      {/* List result search */}
-      <ResultList isShow={focused} resultList={trackList} />
-      <div className="flex flex-col gap-2 items-start my-4 mt-18">
-        <IonLabel>Just for You</IonLabel>
-        <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
-          {
-            suggestedTracks.map((track, index) => (
-              <RecommendationCard key={index} track={track} />
-            ))
+        <div className="relative" ref={searchRef}>
+          <CustomSearchInput
+            placeholder="Search for songs"
+            onFocus={() => setFocused(true)}
+            onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
+          />
+          {focused &&
+            <div className="search-options-container absolute left-0 right-0 ">
+              <div className="custom-radio-group">
+                <div 
+                  className={`custom-radio-option option-lyrics ${searchType === 'lyrics' ? 'selected' : ''}`}
+                  onPointerDown={(e:  React.PointerEvent<HTMLDivElement>) => changeType(e, 'lyrics')}
+                >
+                  <span className="text-sm">Search by Lyrics</span>
+                  <IonRadio 
+                    value="lyrics" 
+                    className="hidden-radio"
+                  />
+                </div>
+                <div 
+                  className={`custom-radio-option option-name ${searchType === 'name' ? 'selected' : ''}`}
+                  onPointerDown={(e: React.PointerEvent<HTMLDivElement>) => changeType(e, 'name')}
+                >
+                  <span className="text-sm">Search by Name</span>
+                  <IonRadio 
+                    value="name" 
+                    className="hidden-radio"
+                  />
+                </div>
+              </div>
+            </div>
           }
         </div>
       </div>
-      <div>
+      {/* List result search */}
+      <ResultList isShow={focused} resultList={searchList} handleClick={() => setFocused(false)} />
+      {signedIn() && 
+        <div className="flex flex-col gap-2 items-start my-4 mt-18">
+          <IonLabel>Just for You</IonLabel>
+          <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
+            {
+              suggestedTracks.map((track, index) => (
+                <RecommendationCard key={index} track={track} />
+              ))
+            }
+          </div>
+        </div>
+      }
+      <div className={`${!signedIn() && 'mt-18'}`}>
         <IonSegment scrollable={true} value="Tracks">
           {
             labelItems.map((item, index) => (

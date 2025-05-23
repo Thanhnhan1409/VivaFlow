@@ -5,13 +5,14 @@ import { Track } from '@/entities';
 interface IResultListProps {
   isShow? : boolean;
   resultList: Track[];
+  handleClick: () => void;
 }
 function ResultList(props: IResultListProps) {
-  const { isShow, resultList } = props;
+  const { isShow, resultList, handleClick } = props;
   return (
-    <div>
+    <div onClick={handleClick}>
       <div
-        className={`fixed inset-0 bg-image z-10 pt-20 transition-all duration-500 delay-100 ease-in-out
+        className={`fixed inset-0 bg-image z-10 pt-38 transition-all duration-500 delay-100 ease-in-out
         transform ${isShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}
         `}
       >

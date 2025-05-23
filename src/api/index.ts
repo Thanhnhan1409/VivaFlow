@@ -303,7 +303,7 @@ export async function getRecommendationTracks(trackIds: string[]) {
 
 //search api
 export async function searchTracksByLyrics(lyrics: string, pageSize: number = 10) {
-    return $searchGet<ResponseData>(`/search-track-by-lyrics?query=${lyrics}&limit=${pageSize}`).then(
+    return $searchGet<RecommendationRespDto>(`/search-track-by-lyrics?query=${lyrics}&limit=${pageSize}`).then(
         (resp) => resp.data
     )
 }
