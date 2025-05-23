@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './Login.scss';
 import { IonAlert, IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
 // import CustomIonInput from '../../../components/custom-input';
@@ -38,7 +38,9 @@ function Login() {
       const res = await apiLogin(loginData);
       console.log('res', res);
       setToken(res.accessToken);
-      history.push('/home');
+      if(res.firstLogin) {
+        history.push('/pick-artists');
+      } else history.push('/home');
     } catch (error) {
       console.log(error);
       setIsOpenAlert(true);
@@ -65,7 +67,9 @@ function Login() {
       setIsValidEmail(validateEmail(value) !== null);
     }
   };
-
+  useEffect(() => {
+    document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
+  }, [])
   return (
     <div className="container login-container">
       <div className="overlay"></div>

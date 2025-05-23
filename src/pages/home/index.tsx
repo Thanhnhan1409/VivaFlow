@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
 import './style.scss'
-import { IonInfiniteScroll, IonInfiniteScrollContent, IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
+import { IonLabel, IonSegment, IonSegmentButton, IonSegmentContent, IonSegmentView } from '@ionic/react';
 import PlayListCardItem from '@/components/play-list/CardItem'
 import CardSongItem from '@/components/song/card-song'
 import RecommendationCard from '@/components/song/RecommendationCard'
 import CustomSearchInput from '@/components/custom-input/CustomSearchInput';
 import ResultList from '@/components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { getAllAlbums, getAllArtists, getAllTracks, getMyPlaylists } from '@/api';
+import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist } from '@/api';
 import { Album, Artist, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
 import LibraryCard from '@/components/play-list/LibraryCard';
 import { useAuthStore } from '@/store/auth.store';
 import { useHistory } from 'react-router'
 import { debounce } from 'lodash';
+import { useFollowedArtistStore } from '@/store/followedArtist.store';
+import RecommendedArtistCard from '@/components/artist/RecommendedCard';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -25,6 +27,7 @@ const labelItems = [ 'Tracks', 'Artists']
 
 function HomePage() {
   const { setIsLoading } = useLoadingCommonStore();
+  const { setArtists } = useFollowedArtistStore();
   const { signedIn } = useAuthStore();
   const history = useHistory()
 
@@ -33,12 +36,15 @@ function HomePage() {
     pageSize: 20
   });
   const [hasMore, setHasMore] = useState<boolean>(true);
+  const [focused, setFocused] = useState<boolean>(false);
+
+  const [searchText, setSearchText] = useState<string>('');
   const [trackList, setTrackList] = useState<Track[]>([]);
   const [artistList, setArtistList] = useState<Artist[]>([]);
   const [albumList, setAlbumList] = useState<Album[]>([]);
   const [myPlayLists, setMyPlayLists] = useState<Playlist[]>([]);
-  const [focused, setFocused] = useState<boolean>(false);
-  const [searchText, setSearchText] = useState<string>('');
+  const [suggestedArtists, setSuggestedArtists] = useState<Artist[]>([]);
+  const [suggestedTracks, setSuggestedTracks] = useState<Track[]>([]);
 
   const initData = async () => {
     try {
@@ -49,7 +55,33 @@ function HomePage() {
       ]);
       setAlbumList(albumRes?.data as Album[]);
       setArtistList(artistRes?.data as Artist[]);
-      if (signedIn()) {
+
+      if(signedIn()) {
+        const [followedArtistRes, recentPlayTracksRes] = await Promise.all([
+          getFollowedArtists(),
+          apiGetRecentPlayTracks()
+        ]);
+        setArtists(followedArtistRes);
+        const suggestedArtistIdDTO = followedArtistRes.map((artist) => artist.spotifyArtistId)[0];
+        const followedArtistId = followedArtistRes.map((artist) => artist.id)[0];
+        const { result } = await getRecommendationArtists(suggestedArtistIdDTO || '');
+        
+        const suggestedArtistsRes = await getAllArtistsByConditions({
+          spotifyIds: result,
+        });
+        setSuggestedArtists(suggestedArtistsRes.data as Artist[]);
+        let recentlyTrackIds = [];
+        if(recentPlayTracksRes.length > 0) {
+          recentlyTrackIds = recentPlayTracksRes.map((track) => track.spotifyTrackId);
+        } else {
+          const {tracks: firstList} = await getTracksOfArtist(followedArtistId);
+          recentlyTrackIds = firstList?.map((track) => track.spotifyTrackId) || [];
+        }
+        const { result: tracksResult } = await getRecommendationTracks(recentlyTrackIds);
+        const suggestedTracksRes = await getTracksByConditions({
+          spotifyIds: tracksResult,
+        });
+        setSuggestedTracks(suggestedTracksRes.data as Track[]);
         const myPlayListsRes = await getMyPlaylists();
         setMyPlayLists(myPlayListsRes);
       }
@@ -111,11 +143,11 @@ function HomePage() {
       {/* List result search */}
       <ResultList isShow={focused} resultList={trackList} />
       <div className="flex flex-col gap-2 items-start my-4 mt-18">
-        <IonLabel>Recommendation stations</IonLabel>
+        <IonLabel>Just for You</IonLabel>
         <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
           {
-            Array.from({ length: 10 }).map((_, index) => (
-              <RecommendationCard key={index} />
+            suggestedTracks.map((track, index) => (
+              <RecommendationCard key={index} track={track} />
             ))
           }
         </div>
@@ -166,9 +198,23 @@ function HomePage() {
           </IonSegmentContent>
         </IonSegmentView>
       </div>
+      {
+        signedIn() && (
+          <div className="mt-4">
+            <div className="text-lg font-semibold my-4">Artists You May Like</div>
+            <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mt-4">
+            {
+              suggestedArtists?.map((artist) => (
+                <RecommendedArtistCard key={artist.id} artist={artist} className="" />
+              ))
+            }
+            </div>
+          </div>
+        )
+      }
       <div className="mt-4">
         <div className="text-lg font-semibold my-4">Albums</div>
-        <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 ${ signedIn() ? 'mb-4' : 'mb-20'}`}>
+        <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 ${ signedIn() && myPlayLists.length > 0 ? 'mb-4' : 'mb-20'}`}>
           {
             albumList?.map((album) => (
               <PlayListCardItem key={album.id} data={album} handleClick={goToDetailPlaylist}/>
@@ -177,7 +223,7 @@ function HomePage() {
         </div>
       </div>
       {
-        signedIn() && (
+        signedIn() && myPlayLists.length > 0 && (
           <div className="mt-4">
             <div className="text-lg font-semibold my-4">Your Playlist</div>
             <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">

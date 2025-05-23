@@ -1,16 +1,39 @@
 import { IonIcon, IonLabel } from '@ionic/react'
 import { RoseAlbum } from '../../assets'
 import { playCircle } from 'ionicons/icons'
+import { Track } from '@/entities'
+import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack } from '@/api'
+import { useSongModalStore } from '@/store/song.store'
 
-function RecommendationCard() {
+interface IProps {
+  track: Track
+}
+
+function RecommendationCard({track}: IProps) {
+  const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
+  
+  const handleClick = async () => {
+    try {
+      const [trackRes, lyricRes] = await Promise.all([
+        apiGetTrackById(track?.id || -1),
+        apiGetLyricsById(track?.id || -1),
+        apiTrackListenToTrack(track?.id || -1)
+      ])
+      localStorage.setItem('currentSong', JSON.stringify(trackRes));
+      setCurrentSong(trackRes);
+      setCurrentLyrics(lyricRes);
+    } catch (error) {
+      console.error(error);
+    }
+  }
   return (
-    <div className="relative w-24">
+    <div className="relative w-24" onClick={handleClick}>
       <img src={RoseAlbum} className="w-22 h-22 rounded-xl" />
       <div>
         <IonIcon icon={playCircle} color="primary" className="absolute top-15 right-2 text-xl" />
         <div className="flex flex-col justify-center mt-2">
-          <IonLabel className="truncate">Number one</IonLabel>
-          <IonLabel className="text-sm text-[#9b9b9b] truncate">Roses</IonLabel>
+          <IonLabel className="truncate">{track.title}</IonLabel>
+          <IonLabel className="text-sm text-[#9b9b9b] truncate">{track.artistNames}</IonLabel>
         </div>
       </div>
     </div>

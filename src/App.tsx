@@ -35,13 +35,16 @@ import LoadingScreen from "./components/loading/LoadingScreen";
 import { useLoadingCommonStore } from "./store/loading.store";
 import PickArtistsPage from "./pages/pick-artist";
 import { useAuthStore } from "./store/auth.store";
+import { useEffect } from "react";
 
 setupIonicReact();
 
 function App() {
   const { isLoading } = useLoadingCommonStore();
   const {signedIn} = useAuthStore();
-  document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
+  useEffect(() => {
+    document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
+  }, [])
   return (
     <IonApp>
       <IonReactRouter>

@@ -17,3 +17,15 @@ export type UpdateUserDto = {
   fullname: string
   username: string
 }
+
+export type FindManyTrackQueryDto = {
+  ids?: number[];
+  spotifyIds?: string[];
+  artistId?: number;
+  albumId?: number;
+  spotifyAlbumId?: string;
+  spotifyArtistId?: string;
+  playlistId?: number;
+  pageNumber?: number;
+  pageSize?: number;
+}

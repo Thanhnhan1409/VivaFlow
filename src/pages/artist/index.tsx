@@ -33,7 +33,7 @@ function ArtistPage() {
       <div className="relative w-full h-100 bg-cover bg-center overflow-hidden rounded-b-[30px]">
         <div className="flex items-center w-full justify-between pt-10 px-4 relative z-300">
           <IonIcon icon={chevronBackOutline} className="text-xl" onClick={goBack}/>
-          <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" />
+          {/* <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" /> */}
         </div>
         <IonImg src={artist?.avatarImageUrl || RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-4rem]"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />

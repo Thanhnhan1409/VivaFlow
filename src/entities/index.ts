@@ -162,3 +162,11 @@ export type ResponseData = {
         totalPages: number
     }
 }
+
+
+export type FindManyArtistQueryDto = {
+    ids?: number[];
+    spotifyIds?: string[];
+    page?: number;
+    pageSize?: number;
+}
