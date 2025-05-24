@@ -12,7 +12,6 @@ import { getFavoriteTracks } from '@/api'
 function UserProfile() {
   const { authUser } = useAuthStore();
   const [likedTracks, setLikedTracks] = useState<Pivot_UserFavouriteTrack[]>([]);
-
   const modalRef = useRef<HTMLIonModalElement>(null);
   const handleOpenModal = () => {
     modalRef.current?.present();
@@ -26,6 +25,7 @@ function UserProfile() {
     try {
       const res = await getFavoriteTracks();
       setLikedTracks(res);
+      
     } catch (error) {
       console.log(error);
     }
