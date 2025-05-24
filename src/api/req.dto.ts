@@ -13,9 +13,10 @@ export type LoginDto = {
 }
 
 export type UpdateUserDto = {
-  email: string
-  fullname: string
-  username: string
+  email?: string
+  fullname?: string
+  username?: string
+  avatarImageUrl?: string
 }
 
 export type FindManyTrackQueryDto = {
