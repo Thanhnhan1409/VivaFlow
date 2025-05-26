@@ -30,3 +30,9 @@ export type FindManyTrackQueryDto = {
   pageNumber?: number;
   pageSize?: number;
 }
+
+export type PlayListDTO = {
+  playListName: string;
+  description?: string;
+  coverImageUrl: string;
+}

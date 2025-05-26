@@ -1,4 +1,3 @@
-import { createWithEqualityFn } from "zustand/traditional"
 import { getMe } from "../api"
 import { User } from "@/entities"
 
@@ -29,6 +28,7 @@ export const useAuthStore = create<IAuthState>((set, get) => ({
         set(initialAuthState)
     },
     setToken: async (token: string) => {
+        localStorage.setItem("accessToken", token)
         await Preferences.set({
             key: "accessToken",
             value: token,
@@ -68,7 +68,8 @@ export const useAuthStore = create<IAuthState>((set, get) => ({
         }
     },
     signedIn: () => {
+      const token = localStorage.getItem("accessToken") || get().token;
       const user = get().authUser;
-      return Boolean(user && (user.id || user.email));
+      return Boolean(token) || Boolean(user && (user.id || user.email));
     },
 }))

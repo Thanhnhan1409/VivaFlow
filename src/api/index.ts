@@ -1,5 +1,5 @@
 import { $get, $post, $put } from "@/utils/axios"
-import { FindManyTrackQueryDto, LoginDto, RegisterDto, UpdateUserDto } from "./req.dto"
+import { FindManyTrackQueryDto, LoginDto, PlayListDTO, RegisterDto, UpdateUserDto } from "./req.dto"
 import { LoginRespDto, RecommendationRespDto } from "./res.dto"
 import { Album, Artist, FindManyArtistQueryDto, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
 import { $recommendationPost } from "@/utils/recommendationAxios"
@@ -90,8 +90,8 @@ export async function getPlaylistDetail(playlistId: number) {
     return $get<Playlist>(`/playlist/${playlistId}`).then((resp) => resp.data)
 }
 
-export async function createPlaylist() {
-    return $post<Playlist>(`/playlist`).then((resp) => resp.data)
+export async function createPlaylist(payload: PlayListDTO) {
+    return $post<Playlist>(`/playlist`, {...payload}).then((resp) => resp.data)
 }
 
 export async function updatePlaylist(
@@ -208,6 +208,12 @@ export async function apiSearchTrackByLyrics(lyrics?: string) {
     ).then((resp) => resp.data)
 }
 
+export async function getAllLikedTrack() {
+    return $get<Track[]>(`/track/liked-tracks'`).then(
+        (resp) => resp.data
+    )
+}
+
 export async function getAllArtists(pageNumber: number = 1, pageSize: number = 10) {
     return $get<ResponseData>(`/artist?pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
@@ -275,14 +281,14 @@ export async function apiGetAlbumById(albumId: number) {
 }
 
 export async function dislikeTrack(trackId: number) {
-    return $post(`/track/toggle-like`, {
+    return $post(`/track/${trackId}/toggle-like`, {
         trackId,
         toggleOn: 0,
     })
 }
 
 export async function likeTrack(trackId: number) {
-    return $post(`/track/toggle-like`, {
+    return $post(`/track/${trackId}/toggle-like`, {
         trackId,
         toggleOn: 1,
     })

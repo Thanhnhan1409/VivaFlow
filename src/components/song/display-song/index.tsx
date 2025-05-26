@@ -1,15 +1,18 @@
 import { IonIcon } from '@ionic/react';
-import { heartOutline, pauseCircle, playCircle } from 'ionicons/icons';
+import { heartOutline, heartSharp, pauseCircle, playCircle } from 'ionicons/icons';
 import React, { useEffect } from 'react';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store';
 import PlaySongItemModal from '../play-song';
 import { Track } from '@/entities';
+import { dislikeTrack, likeTrack } from '@/api';
+import { useLikedSongStore } from '@/store/likedSong.store';
 
 function DisplaySong() {
   const [isPlaying, setIsPlaying] = React.useState(false);
   const { currentSong, setIsOpenSongModal } = useSongModalStore();
   const [song, setCurrentSong] = React.useState<Track>();
+  const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
 
   const handlePlayPause = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -17,9 +20,23 @@ function DisplaySong() {
     setIsPlaying(!isPlaying);
   };
 
-  const handleHeartClick = (e: React.MouseEvent) => {
+  const handleHeartClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    try {
+      let updatedLikedTrackLists = [...likedTrackIdList];
+      if (likedTrackIdList.some((id: number) => id === currentSong?.id)) {
+        await dislikeTrack(currentSong?.id || 0);
+        updatedLikedTrackLists = likedTrackIdList.filter(id => id !== currentSong?.id);
+        setLikedTrackIdList(updatedLikedTrackLists);
+      } else {
+        await likeTrack(currentSong?.id || 0);
+        updatedLikedTrackLists = [...likedTrackIdList, currentSong?.id];
+        setLikedTrackIdList(updatedLikedTrackLists);
+      }
+    } catch (error) {
+      console.log('Error handling heart click:', error);
+    }
   };
 
   const opnModalCurrentSong = (e: React.MouseEvent) => {
@@ -63,7 +80,7 @@ function DisplaySong() {
       </div>
       <div className="flex items-center gap-3">
         <IonIcon
-          icon={heartOutline}
+          icon={!likedTrackIdList.some(id => id === currentSong?.id) ? heartOutline : heartSharp}
           className="text-3xl cursor-pointer text-white"
           onClick={handleHeartClick}
         />

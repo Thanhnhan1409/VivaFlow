@@ -1,16 +1,19 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { useEffect, useState } from 'react'
 import { RoseAlbum } from '../../assets'
-import { chevronBackOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
+import { chevronBackOutline } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import { useHistory, useParams } from 'react-router'
 import { Artist } from '@/entities'
-import { getTracksOfArtist } from '@/api'
+import { getTracksOfArtist, toggleFollowArtist } from '@/api'
+import { useFollowedArtistStore } from '@/store/followedArtist.store'
 
 function ArtistPage() {
   const history = useHistory();
   const { id } = useParams<{ id: string }>();
   const [artist, setArtist] = useState<Artist>();
+  const {artists: followedArtists, setArtists: setFollowedArtists} = useFollowedArtistStore();
+
   const goBack = () => {
     history.goBack();
   }
@@ -21,6 +24,23 @@ function ArtistPage() {
       setArtist(res);
     } catch (error) {
       console.error(error);
+    }
+  }
+
+  const handleFollow = async () => {
+    try {
+      await toggleFollowArtist([Number(id)]);
+      let updatedFollowedArtists = [...followedArtists];
+      if( followedArtists.some(artist => artist.id === Number(id))) {
+        // Unfollow the artist
+        updatedFollowedArtists = followedArtists.filter(artist => artist.id !== Number(id));
+        setFollowedArtists(updatedFollowedArtists);
+      } else {
+        artist?.id && (updatedFollowedArtists = [...followedArtists, artist]);
+        setFollowedArtists(updatedFollowedArtists);
+      }
+    } catch (error) {
+      console.error('Error following artist:', error);
     }
   }
 
@@ -41,8 +61,13 @@ function ArtistPage() {
           <div className="text-2xl bold">{artist?.name}</div>
           <IonLabel>11M Likes</IonLabel>
           <div className="flex items-center gap-4 ion-justify-content-evenly">
-            <IonButton shape="round" fill="outline" className="flex-1">Follow</IonButton>
-            <IonButton shape="round" type="button" className="text-white flex-1">Play</IonButton>
+            <IonButton
+              shape="round"
+              className="flex-1"
+              onClick={handleFollow}
+            >{followedArtists.some(artist => artist.id === Number(id))? 'Unfollow' : 'Follow'}
+            </IonButton>
+            <IonButton shape="round" fill="outline" type="button" className="text-white flex-1">Play</IonButton>
           </div>  
         </div>
       </div>

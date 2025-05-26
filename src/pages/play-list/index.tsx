@@ -77,7 +77,6 @@ function PlayListPage() {
                 <IonText className="text-xs">Add</IonText>
               </div>
             </div>
-            <IonIcon icon={shareSocialOutline} className="text-2xl" />
           </div>
           <div className="mt-4 pb-10">
             {
@@ -88,12 +87,14 @@ function PlayListPage() {
                     song={track}
                   />
                 ))
-                : ((data?.playlist_track_links as Pivot_PlaylistTrackLink[])?.map((data) => (
+                : data?.playlist_track_links.length > 0 ?
+                ((data?.playlist_track_links as Pivot_PlaylistTrackLink[])?.map((data) => (
                   <CardSongItem
                     key={data.id}
                     song={data?.track}
                   />
                 )))
+                : <div className="text-gray-400 text-center">Playlist empty</div>
             }
           </div>
         </div>

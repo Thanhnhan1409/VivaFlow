@@ -4,7 +4,9 @@ import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
-import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack } from '@/api';
+import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack, dislikeTrack, likeTrack } from '@/api';
+import { useLikedSongStore } from '@/store/likedSong.store';
+import { useRecentlyTracksStore } from '@/store/recentlyTrack.store';
 
 interface ICardSongItemProps {
   song?: Track;
@@ -33,7 +35,30 @@ function DisplayItem({song}: ICardSongItemProps) {
 function CardSongItem({song}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
-  const {setCurrentSong, setCurrentLyrics} = useSongModalStore()
+  const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
+  const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
+  const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
+
+  const handleHeartClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      setListenedTracks();
+      setRecentlyTracks(song?.spotifyTrackId || '');
+      let updatedLikedTrackLists = [...likedTrackIdList];
+      if (likedTrackIdList.some((id: number) => id === song?.id)) {
+        await dislikeTrack(song?.id || 0);
+        updatedLikedTrackLists = likedTrackIdList.filter(id => id !== song?.id);
+        setLikedTrackIdList(updatedLikedTrackLists);
+      } else {
+        await likeTrack(song?.id || 0);
+        song?.id && (updatedLikedTrackLists = [...likedTrackIdList, song?.id]);
+        setLikedTrackIdList(updatedLikedTrackLists);
+      }
+    } catch (error) {
+      console.log('Error handling heart click:', error);
+    }
+  };
   const actionButtons = [
     {
       text: 
@@ -44,9 +69,9 @@ function CardSongItem({song}: ICardSongItemProps) {
     },
     {
       text: 
-      <div className="flex gap-2 items-center">
-        <IonIcon icon={ellipsisHorizontalOutline} />
-        <span>Add to Liked Songs</span>
+      <div className="flex gap-2 items-center" onClick={handleHeartClick}>
+        <IonIcon icon={ellipsisHorizontalOutline}/>
+        <span>{!likedTrackIdList.some((id: number) => id === song?.id) ? 'Add to liked list': 'Remove to liked list'}</span>
       </div>,
       action: "share",
     },
@@ -66,6 +91,7 @@ function CardSongItem({song}: ICardSongItemProps) {
     //   setIsOpenSongModal(true);
     //   document.getElementById('modalSong')?.style.setProperty('visibility', 'visible');
     // }
+    if(isOpen) return;
 
     try {
       const [trackRes, lyricRes] = await Promise.all([
@@ -85,10 +111,12 @@ function CardSongItem({song}: ICardSongItemProps) {
       <DisplayItem song={song} />
       <div>
         <IonIcon
-          onClick={(e) => {
+          onMouseDown={(e) => {
             e.stopPropagation();
+            e.preventDefault();
             setIsOpen(true);
-          }} icon={ellipsisHorizontalOutline}
+          }}
+          icon={ellipsisHorizontalOutline}
         />
         <IonModal
           isOpen={isOpen}

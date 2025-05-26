@@ -1,16 +1,22 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import './style.scss'
 import Song_Cover from '../../../assets/images/rose_album.jpg'
 import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
   ellipsisHorizontalOutline,
-  heartOutline
+  heartOutline,
+  heartSharp
 } from 'ionicons/icons'
 import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { useSongModalStore } from '@/store/song.store'; 
 import AudioPlayer from '@/components/audio'
+import { dislikeTrack, getRecommendationTracks, getTracksByConditions, likeTrack } from '@/api'
+import { useLikedSongStore } from '@/store/likedSong.store'
+import { useRecentlyTracksStore } from '@/store/recentlyTrack.store'
+import { useRecommendationSystemStore } from '@/store/recommendationSystem.store'
+import { Track } from '@/entities'
 interface IPlaySongItemModal {
   isPlaying: boolean
   setIsPlaying: (isPlaying: boolean) => void
@@ -21,12 +27,55 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   const modalContentRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
+  const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
+  const { listenedTracks, recentlyTracks } = useRecentlyTracksStore();
   const { currentSong, currentLyrics } = useSongModalStore();
+  const { recommendedTracks, setRecommendedTracks } = useRecommendationSystemStore();
+
+  const [relatedSongs, setRelatedSongs] = React.useState<Track[]>(recommendedTracks);
+
   const onCloseModal = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     // setIsOpenSongModal(!isOpenSongModal);
     document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
   }
+
+  const handleHeartClick = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      if (likedTrackIdList.some(id => id === currentSong?.id)) {
+        await dislikeTrack(currentSong?.id || 0);
+        const updatedLikedTrackLists = likedTrackIdList.filter(id => id !== currentSong?.id);
+        setLikedTrackIdList(updatedLikedTrackLists);
+      } else {
+        await likeTrack(currentSong?.id || 0);
+        const updatedLikedTrackLists = [...likedTrackIdList, currentSong?.id];
+        setLikedTrackIdList(updatedLikedTrackLists);
+      }
+    } catch (error) {
+      console.log('Error handling heart click:', error);
+    }
+  };
+
+  const getRecommendList = async () => {
+    try {
+      if(recommendedTracks.length < 0 || listenedTracks === 3) {
+        const { result } = await getRecommendationTracks(recentlyTracks);
+        const suggestedTracksRes = await getTracksByConditions({
+          spotifyIds: result,
+        });
+        setRecommendedTracks(suggestedTracksRes.data as Track[]);
+        setRelatedSongs(suggestedTracksRes.data as Track[]);
+      } 
+    } catch (error) {
+      console.log('Error fetching recommended tracks:', error);
+    }
+  }
+
+  useEffect(() => {
+    getRecommendList()
+  }, [listenedTracks]);
 
   return (
     <IonModal id="modalSong" isOpen={true} className="bg-[#D9D9D9]/30 rounded-t-3xl -z-10">
@@ -42,7 +91,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
           <span className="text-lg font-bold text-center">
             {currentSlide === 0 ? currentSong?.title : currentSlide === 1 ?  'Related Songs' : 'Lyrics'}
           </span>
-          <IonIcon className="text-lg cursor-pointer" icon={ellipsisHorizontalOutline} />
+          <span />
         </div>
         <Swiper
           loop={false}
@@ -61,7 +110,11 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
                   <p className="text-lg font-bold">{currentSong.title}</p>
                   <p className="text-[#a5a5a5]">{currentSong.artistNames}</p>
                 </div>
-                <IonIcon className="text-2xl" icon={heartOutline} />
+                <IonIcon
+                  icon={!likedTrackIdList.some(id => id === currentSong?.id) ? heartOutline : heartSharp}
+                  className="text-3xl cursor-pointer text-white"
+                  onClick={handleHeartClick}
+                />
               </div>
               <div className="relative z-100 w-full h-[30px]">
                 <AudioPlayer
@@ -76,14 +129,14 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
           <SwiperSlide>
             <div className="bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
             {
-              Array.from({ length: 10 }).map((_, index) => (
-                <CardSongItem key={index} song={currentSong}/>
+              relatedSongs.map((track, index) => (
+                <CardSongItem key={index} song={track}/>
               ))
             }
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image h-[100vh] w-full py-25 px-4">
+            <div className="bg-image h-[100vh] w-full py-25 px-4 overflow-y-auto">
               {currentLyrics?.content.split('\n').map((line, index) => (
                 <div key={index} className="text-white text-lg font-bold pb-4 text-start">
                   {line}
