@@ -1,5 +1,5 @@
-import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal } from '@ionic/react'
-import { addOutline, closeOutline, ellipsisHorizontalOutline } from 'ionicons/icons'
+import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonInput, IonThumbnail, IonImg, IonTextarea } from '@ionic/react'
+import { addOutline, closeOutline, ellipsisHorizontalOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
 import { RoseAlbum } from '../../assets'
 import LibraryCard from '../../components/play-list/LibraryCard'
 import ArtistCard from '../../components/artist/ArtistCard'
@@ -7,18 +7,18 @@ import { useEffect, useRef, useState } from 'react'
 import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
 import { Playlist } from '@/entities'
-import { getMyPlaylists } from '@/api'
+import { createPlaylist, getMyPlaylists } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
+import { uploadToCloudinary } from '@/utils/upload'
 
 function LibraryPage() {
   
   const modal = useRef<HTMLIonModalElement>(null);
   const input = useRef<HTMLIonInputElement>(null);
-
-  function confirm() {
-    modal.current?.dismiss(input.current?.value, 'confirm');
-    //creat play list
-  }
+  const [coverImage, setCoverImage] = useState<string | null>(null)
+  const [playlistName, setPlaylistName] = useState("")
+  const [playlistDescription, setPlaylistDescription] = useState("")
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const { artists } = useFollowedArtistStore();
 
@@ -36,6 +36,30 @@ function LibraryPage() {
   const openModal = () => {
     modal.current?.present();
   }
+  
+  function confirm() {
+    modal.current?.dismiss(input.current?.value, 'confirm');
+    //creat play list
+  }
+
+  const onSelectFile = () => {
+    setCoverImage(fileInput.current?.files?.[0] ? URL.createObjectURL(fileInput.current.files[0]) : '');
+  }
+
+  const handleCreate = async () => {
+    try {
+      const uploadRes = await uploadToCloudinary(coverImage)
+      await createPlaylist({
+        playListName: playlistName,
+        description: playlistDescription,
+        coverImageUrl: uploadRes.url || ''
+      });
+      modal.current?.dismiss();
+    } catch (error) {
+      console.log('Error creating playlist:', error);
+    }
+  }
+
   useEffect(() => {
     getPlaylistsData();
   }, []);
@@ -88,13 +112,88 @@ function LibraryPage() {
       </div>
       <IonModal ref={modal} trigger="open-modal">
         <IonContent>
-          <div className="ion-padding bg-image h-full w-full text-white flex justify-center items-center gap-2 flex-col">
-            <IonLabel className="text-xl bold">Give your playlist a name</IonLabel>
-            <CustomIonInput />
-            <IonButton  className="w-1/3 mt-4" onClick={confirm} color="primary" shape="round">
-              Create
-            </IonButton>
-          </div>
+          <div className="bg-image flex flex-col items-center justify-center min-h-full p-6 pt-16">
+              {/* Header */}
+              <div className="text-center mb-8">
+                <IonIcon icon={musicalNotesOutline} className="text-4xl mb-2 text-white" />
+                <IonLabel className="text-2xl font-bold block text-white">Create Your Playlist</IonLabel>
+                <p className="text-white/80 mt-2">Give your music collection a personal touch</p>
+              </div>
+
+              {/* Cover Image Section */}
+              <div className="mb-6">
+                <IonLabel className="text-lg font-semibold block mb-3 text-white">Playlist Cover</IonLabel>
+                <div
+                  className="w-32 h-32 rounded-lg border-2 border-dashed border-white/50 flex items-center justify-center cursor-pointer hover:border-white transition-colors bg-white/10 backdrop-blur-sm"
+                  onClick={() =>fileInput?.current?.click()}
+                >
+                  <input
+                    ref={fileInput}
+                    hidden
+                    type="file"
+                    accept="image/*"
+                    onChange={onSelectFile}
+                    onClick={() => {
+                      console.log('onClick');
+                    }}
+                  />
+                  {coverImage ? (
+                    <IonThumbnail className="w-full h-full">
+                      <IonImg src={coverImage} alt="Playlist cover" className="rounded-lg object-cover" />
+                    </IonThumbnail>
+                  ) : (
+                    <div className="text-center">
+                      <IonIcon icon={imagesOutline} className="text-3xl mb-1" />
+                      <p className="text-sm">Add Cover</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Form Fields */}
+              <div className="w-full max-w-sm space-y-4">
+                {/* Playlist Name */}
+                <div>
+                  <IonLabel className="text-lg font-semibold block mb-2 text-white">Playlist Name *</IonLabel>
+                  <IonItem className="rounded-lg bg-white/10 backdrop-blur-sm border-0">
+                    <IonInput
+                      value={playlistName}
+                      onIonInput={(e) => setPlaylistName(e.detail.value!)}
+                      placeholder="My Awesome Playlist"
+                      maxlength={50}
+                    />
+                  </IonItem>
+                  <p className="text-xs text-white/60 mt-1">{playlistName.length}/50 characters</p>
+                </div>
+
+                {/* Playlist Description */}
+                <div>
+                  <IonLabel className="text-lg font-semibold block mb-2 text-white">Description</IonLabel>
+                  <IonItem className="rounded-lg bg-white/10 backdrop-blur-sm border-0">
+                    <IonTextarea
+                      value={playlistDescription}
+                      onIonInput={(e) => setPlaylistDescription(e.detail.value!)}
+                      placeholder="Describe your playlist..."
+                      rows={3}
+                      maxlength={200}
+                      className="text-white placeholder:text-white/60"
+                    />
+                  </IonItem>
+                  <p className="text-xs text-white/60 mt-1">{playlistDescription.length}/200 characters</p>
+                </div>
+              </div>
+
+              {/* Create Button */}
+              <IonButton
+                className="w-full max-w-sm mt-8"
+                onClick={handleCreate}
+                shape="round"
+                size="large"
+                disabled={!playlistName.trim()}
+              >
+                <strong>Create Playlist</strong>
+              </IonButton>
+            </div>
           <IonIcon icon={closeOutline} className="absolute text-white top-14 right-4 text-2xl" onClick={() => modal.current?.dismiss()} />
         </IonContent>
       </IonModal>

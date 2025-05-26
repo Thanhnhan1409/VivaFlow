@@ -1,7 +1,14 @@
 const CLOUD_NAME = import.meta.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'doxcb6lhc';
 const UPLOAD_PRESET = import.meta.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'vivaflow-upload-cr4aun3r';
-export const uploadToCloudinary = async (file: any) => {
+export type UploadResponse = {
+  success: boolean;
+  url?: string;
+  public_id?: string;
+  data?: any;
+  error?: string;
+};
 
+export const uploadToCloudinary = async (file: any): Promise<UploadResponse> => {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('upload_preset', UPLOAD_PRESET);
@@ -27,7 +34,10 @@ export const uploadToCloudinary = async (file: any) => {
         error: data.error.message,
       };
     }
-  } catch (error) {
-    return error
+  } catch (error: any) {
+    return {
+      success: false,
+      error: error?.message,
+    };
   }
 };

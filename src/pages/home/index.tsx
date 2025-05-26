@@ -7,7 +7,7 @@ import RecommendationCard from '@/components/song/RecommendationCard'
 import CustomSearchInput from '@/components/custom-input/CustomSearchInput';
 import ResultList from '@/components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist, searchTracksByLyrics } from '@/api';
+import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllLikedTrack, getAllTracks, getFavoriteTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist, searchTracksByLyrics } from '@/api';
 import { Album, Artist, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
 import LibraryCard from '@/components/play-list/LibraryCard';
@@ -16,6 +16,8 @@ import { useHistory } from 'react-router'
 import { debounce } from 'lodash';
 import { useFollowedArtistStore } from '@/store/followedArtist.store';
 import RecommendedArtistCard from '@/components/artist/RecommendedCard';
+import { useLikedSongStore } from '@/store/likedSong.store';
+import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -29,6 +31,7 @@ function HomePage() {
   const { setIsLoading } = useLoadingCommonStore();
   const { setArtists } = useFollowedArtistStore();
   const { signedIn } = useAuthStore();
+  const { recommendedTracks, recommendedArtists, setRecommendedArtists, setRecommendedTracks } = useRecommendationSystemStore();
   const history = useHistory()
 
   const searchRef = useRef<HTMLDivElement | null>(null);
@@ -45,9 +48,11 @@ function HomePage() {
   const [artistList, setArtistList] = useState<Artist[]>([]);
   const [albumList, setAlbumList] = useState<Album[]>([]);
   const [myPlayLists, setMyPlayLists] = useState<Playlist[]>([]);
-  const [suggestedArtists, setSuggestedArtists] = useState<Artist[]>([]);
-  const [suggestedTracks, setSuggestedTracks] = useState<Track[]>([]);
+  const [suggestedArtists, setSuggestedArtists] = useState<Artist[]>(recommendedArtists);
+  const [suggestedTracks, setSuggestedTracks] = useState<Track[]>(recommendedTracks);
   const [searchList, setSearchList] = useState<Track[]>([]);
+
+  const { setLikedTrackIdList } = useLikedSongStore()
 
   const initData = async () => {
     try {
@@ -58,33 +63,41 @@ function HomePage() {
       ]);
       setAlbumList(albumRes?.data as Album[]);
       setArtistList(artistRes?.data as Artist[]);
-
       if(signedIn()) {
-        const [followedArtistRes, recentPlayTracksRes] = await Promise.all([
+        const [followedArtistRes, recentPlayTracksRes, likedTracksRes] = await Promise.all([
           getFollowedArtists(),
-          apiGetRecentPlayTracks()
+          apiGetRecentPlayTracks(),
+          getFavoriteTracks()
         ]);
         setArtists(followedArtistRes);
-        const suggestedArtistIdDTO = followedArtistRes.map((artist) => artist.spotifyArtistId)[0];
-        const followedArtistId = followedArtistRes.map((artist) => artist.id)[0];
-        const { result } = await getRecommendationArtists(suggestedArtistIdDTO || '');
-        
-        const suggestedArtistsRes = await getAllArtistsByConditions({
-          spotifyIds: result,
-        });
-        setSuggestedArtists(suggestedArtistsRes.data as Artist[]);
-        let recentlyTrackIds = [];
-        if(recentPlayTracksRes.length > 0) {
-          recentlyTrackIds = recentPlayTracksRes.map((track) => track.spotifyTrackId);
-        } else {
-          const {tracks: firstList} = await getTracksOfArtist(followedArtistId);
-          recentlyTrackIds = firstList?.map((track) => track.spotifyTrackId) || [];
+
+        if(!(recommendedArtists.length > 0 || recommendedTracks.length > 0)) {
+          const likedTrackIds = likedTracksRes.map((item) => item.track?.id || -1);
+          setLikedTrackIdList(likedTrackIds);
+          const suggestedArtistIdDTO = followedArtistRes.map((artist) => artist.spotifyArtistId)[0];
+          const followedArtistId = followedArtistRes.map((artist) => artist.id)[0];
+          const { result } = await getRecommendationArtists(suggestedArtistIdDTO || '');
+          
+          const suggestedArtistsRes = await getAllArtistsByConditions({
+            spotifyIds: result,
+          });
+          setSuggestedArtists(suggestedArtistsRes.data as Artist[]);
+          setRecommendedArtists(suggestedArtistsRes.data as Artist[]);
+          let recentlyTrackIds = [];
+          if(recentPlayTracksRes.length > 0) {
+            recentlyTrackIds = recentPlayTracksRes.map((track) => track.spotifyTrackId);
+          } else {
+            const {tracks: firstList} = await getTracksOfArtist(followedArtistId);
+            recentlyTrackIds = firstList?.map((track) => track.spotifyTrackId) || [];
+          }
+          const { result: tracksResult } = await getRecommendationTracks(recentlyTrackIds);
+          const suggestedTracksRes = await getTracksByConditions({
+            spotifyIds: tracksResult,
+          });
+          setSuggestedTracks(suggestedTracksRes.data as Track[]);
+          setRecommendedTracks(suggestedTracksRes.data as Track[]);
         }
-        const { result: tracksResult } = await getRecommendationTracks(recentlyTrackIds);
-        const suggestedTracksRes = await getTracksByConditions({
-          spotifyIds: tracksResult,
-        });
-        setSuggestedTracks(suggestedTracksRes.data as Track[]);
+
         const myPlayListsRes = await getMyPlaylists();
         setMyPlayLists(myPlayListsRes);
       }

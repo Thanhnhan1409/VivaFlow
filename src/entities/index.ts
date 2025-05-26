@@ -117,7 +117,7 @@ export type Pivot_UserFavouriteTrack = {
     id: number
     userId: number
     trackId: number
-    track?: Track
+    track?: Track | null
 }
 
 export type Pivot_PlaylistTrackLink = {
