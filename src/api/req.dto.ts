@@ -36,3 +36,8 @@ export type PlayListDTO = {
   description?: string;
   coverImageUrl: string;
 }
+
+export type AddTrackToPlaylistDto = {
+  playlistId: number;
+  trackId: number;
+}

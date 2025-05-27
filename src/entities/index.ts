@@ -69,6 +69,7 @@ export type Playlist = {
 }
 
 export type Track = {
+    audioUrl: string;
     id: number
     title: string
     artistNames: string

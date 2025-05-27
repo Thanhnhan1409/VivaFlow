@@ -1,14 +1,16 @@
 import React from 'react'
 import CardSongItem from './card-song';
 import { Track } from '@/entities';
+import AddPlayListCard from './add-playlist-card/AddPlayListCard';
 
 interface IResultListProps {
   isShow? : boolean;
   resultList: Track[];
-  handleClick: () => void;
+  handleClick?: () => void;
+  playListId?: number;
 }
 function ResultList(props: IResultListProps) {
-  const { isShow, resultList, handleClick } = props;
+  const { isShow, resultList, handleClick, playListId } = props;
   return (
     <div onClick={handleClick}>
       <div
@@ -17,9 +19,12 @@ function ResultList(props: IResultListProps) {
         `}
       >
         <div className="ion-padding">
-          {resultList.map((song, index) => (
-            <CardSongItem key={index} song={song} />
-          ))}
+          {resultList.map((song) => {
+            if (playListId) {
+              return <AddPlayListCard key={song.id} song={song} playlistId={playListId} />
+            } 
+            return <CardSongItem key={song.id} song={song} />
+          })}
         </div>
       </div>
     </div>

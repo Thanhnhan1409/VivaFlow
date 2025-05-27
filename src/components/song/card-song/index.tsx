@@ -1,15 +1,17 @@
 import { IonIcon, IonItem, IonLabel, IonList, IonModal } from '@ionic/react'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
 import { RoseAlbum } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
-import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack, dislikeTrack, likeTrack } from '@/api';
+import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack, dislikeTrack, likeTrack, removeTrackFromPlaylist } from '@/api';
 import { useLikedSongStore } from '@/store/likedSong.store';
 import { useRecentlyTracksStore } from '@/store/recentlyTrack.store';
+import { useCurrentPlayListStore } from '@/store/currentPlayList.store';
 
 interface ICardSongItemProps {
-  song?: Track;
+  song: Track;
+  playlistId?: number;
 }
 
 function DisplayItem({song}: ICardSongItemProps) {
@@ -32,19 +34,18 @@ function DisplayItem({song}: ICardSongItemProps) {
   )
 }
 
-function CardSongItem({song}: ICardSongItemProps) {
+function CardSongItem({song, playlistId}: ICardSongItemProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
-  const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
-  const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
+  const {setCurrentSong, setCurrentLyrics, setCurrentTrackId} = useSongModalStore();
+  // const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
+  const { removeItemFromCurrentPlayList } = useCurrentPlayListStore();
 
   const handleHeartClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     try {
-      setListenedTracks();
-      setRecentlyTracks(song?.spotifyTrackId || '');
       let updatedLikedTrackLists = [...likedTrackIdList];
       if (likedTrackIdList.some((id: number) => id === song?.id)) {
         await dislikeTrack(song?.id || 0);
@@ -59,6 +60,19 @@ function CardSongItem({song}: ICardSongItemProps) {
       console.log('Error handling heart click:', error);
     }
   };
+
+  const removeToPlayList = async () => {
+    try {
+      await removeTrackFromPlaylist({
+        trackId: song?.id || -1,
+        playlistId: playlistId || -1
+      })
+      removeItemFromCurrentPlayList(song.id || -1);
+    } catch (error) {
+      console.log('Error removing song from playlist:', error);
+    }
+  };
+
   const actionButtons = [
     {
       text: 
@@ -66,6 +80,7 @@ function CardSongItem({song}: ICardSongItemProps) {
         <DisplayItem song={song} />
       </div>,
       action: "delete",
+      isShow: true
     },
     {
       text: 
@@ -74,15 +89,17 @@ function CardSongItem({song}: ICardSongItemProps) {
         <span>{!likedTrackIdList.some((id: number) => id === song?.id) ? 'Add to liked list': 'Remove to liked list'}</span>
       </div>,
       action: "share",
+      isShow: true
     },
     {
       text:
-      <div className="flex gap-2 items-center">
-        <IonIcon icon={ellipsisHorizontalOutline} />
-        <span>Add to playlist</span>
+      <div className="flex gap-2 items-center" onClick={removeToPlayList}>
+        <IonIcon icon={ellipsisHorizontalOutline}/>
+        <span>Remove form this playlist </span>
       </div>,
-      action: "cancel",
-    },
+      action: "download",
+      isShow: Boolean(playlistId)
+    }
   ];
 
   const handleOpenModel = async (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -91,20 +108,26 @@ function CardSongItem({song}: ICardSongItemProps) {
     //   setIsOpenSongModal(true);
     //   document.getElementById('modalSong')?.style.setProperty('visibility', 'visible');
     // }
-    if(isOpen) return;
+    // setRecentlyTracks(song?.spotifyTrackId || '');
+    // setListenedTracks();
+    console.log('song', song);
+    if(isOpen) return; 
+    localStorage.setItem('currentSong', JSON.stringify(song));
+    setCurrentSong(song);
+    setCurrentTrackId(song?.id || -1);
 
-    try {
-      const [trackRes, lyricRes] = await Promise.all([
-        apiGetTrackById(song?.id || -1),
-        apiGetLyricsById(song?.id || -1),
-        apiTrackListenToTrack(song?.id || -1)
-      ])
-      localStorage.setItem('currentSong', JSON.stringify(trackRes));
-      setCurrentSong(trackRes);
-      setCurrentLyrics(lyricRes);
-    } catch (error) {
-      console.error(error);
-    }
+    // try {
+    //   const [trackRes, lyricRes] = await Promise.all([
+    //     apiGetTrackById(song?.id || -1),
+    //     apiGetLyricsById(song?.id || -1),
+    //     apiTrackListenToTrack(song?.id || -1)
+    //   ])
+    //   localStorage.setItem('currentSong', JSON.stringify(trackRes));
+    //   setCurrentSong(trackRes);
+    //   setCurrentLyrics(lyricRes);
+    // } catch (error) {
+    //   console.error(error);
+    // }
   }
   return (
     <div className="py-2 flex items-center justify-between text-white rounded-lg" onMouseDown={(e) => handleOpenModel(e)}>
@@ -127,8 +150,9 @@ function CardSongItem({song}: ICardSongItemProps) {
         >
           <IonList>
             {actionButtons.map((btn, index) => (
+              btn.isShow &&
               <IonItem
-                key={index}
+                key={btn.action}
                 button
                 className={`${index === 0 ? 'mt-8' : ''}`}
                 onClick={() => {

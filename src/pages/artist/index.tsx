@@ -83,8 +83,8 @@ function ArtistPage() {
         <IonLabel>Songs</IonLabel>
         <div className="flex flex-col">
           {
-            artist?.tracks?.map((song, index) => (
-              <CardSongItem key={index} song={song}/>
+            artist?.tracks?.map((song) => (
+              <CardSongItem key={song.id} song={song}/>
             ))
           }
         </div>

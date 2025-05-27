@@ -103,8 +103,8 @@ function LibraryPage() {
           <div className="flex flex-col gap-2 mt-4">
             {
               artists?.length === 0 ? <div className="text-center text-gray-500">No artists found</div>
-              : artists?.map((artist, index) => (
-                <ArtistCard key={index} artist={artist}/>
+              : artists?.map((artist) => (
+                <ArtistCard key={artist.id} artist={artist}/>
               ))
             }
           </div>
