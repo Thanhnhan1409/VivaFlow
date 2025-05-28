@@ -7,27 +7,19 @@ import { useHistory, useParams } from 'react-router'
 import React, { useEffect } from 'react'
 import { apiGetAlbumById } from '@/api';
 import { Album, Track } from '@/entities';
+import { useCurrentAlbumStore } from '@/store/currentAlbum.store'
 
 function AlbumPage() {
   const history = useHistory();
   const [data, setData] = React.useState<Album>();
-  const { id } = useParams<{ id: string }>();
+  const { currentAlbum } = useCurrentAlbumStore();
   const goBack = () => {
     history.goBack();
   }
 
-  const initData = async () => {
-    try {
-      const res = await apiGetAlbumById(Number(id));
-      setData(res);
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
   useEffect(() => {
-    initData();
-  }, []);
+    setData(currentAlbum);
+  }, [currentAlbum.id]);
 
   return (
     <div className="bg-home-image h-full container pb-[100px]">

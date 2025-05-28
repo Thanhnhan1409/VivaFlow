@@ -1,32 +1,40 @@
-import { RoseAlbum } from '../../assets'
+import { Album } from '@/entities';
+import { PlayListDefault } from '../../assets'
+import { useCurrentAlbumStore } from '@/store/currentAlbum.store';
+import { apiGetAlbumById } from '@/api';
 import { useHistory } from 'react-router';
 
-interface IProps {
-  id: number
-  title?: string
-  subTitle?: string
-  imgUrl?: string
+interface IPlayListCardItemProps {
+  data: Album;
 }
 
-function AlbumCard({id, title, subTitle = '', imgUrl}: IProps) {
+function AlbumCard({data}: IPlayListCardItemProps) {
+  const { setCurrentAlbum } = useCurrentAlbumStore();
   const history = useHistory();
 
-  const handleClick = () => {
-    history.push(`/album/${id}`);
+  const handleClick = async () => {
+    try {
+      const albumRes = await apiGetAlbumById(Number(data?.id));
+      setCurrentAlbum(albumRes);
+      history.push(`/album/${data?.id}`)
+    } catch (error) {
+      console.log("Error fetching album data:", error);
+    }
   }
-
   return (
-    <div className="flex items-center gap-2 flex-shrink-0" onClick={handleClick}>
+    <div className="flex flex-col gap-2 w-[208px] flex-shrink-0" onClick={handleClick}>
       <img
-        src={imgUrl || RoseAlbum}
-        alt="backgound"
-        width={70}
-        height={70}
-        className="w-[70px] h-[70px] object-cover rounded-lg"
+        src={data?.coverImageUrl || PlayListDefault}
+        alt="album"
+        width={208}
+        height={208}
+        className="w-[208px] h-[208px] object-cover rounded-lg"
       />
-      <div>
-        <p className="text-lg">{ title || 'R&B Playlist'}</p>
-        <p className="text-sm text-[#a5a5a5]">{subTitle}</p>
+      <div className="pl-2">
+        <p className="text-lg">{data?.title}</p>
+        <p className="text-sm text-[#a5a5a5] w-full truncate">
+          {data?.artist?.name}
+        </p>
       </div>
     </div>
   )

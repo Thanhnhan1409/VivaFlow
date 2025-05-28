@@ -279,21 +279,6 @@ function HomePage() {
               }
             </div>
           </IonSegmentContent>
-          <IonSegmentContent id={'Albums'}>
-            <div className="flex flex-col w-full pl-4 gap-2">
-              {
-                albumList.map((album) => (
-                  <AlbumCard
-                    id={album.id}
-                    key={album.id}
-                    title={album.title}
-                    subTitle={album.artist?.name}
-                    imgUrl={album?.coverImageUrl || ''}
-                  />
-                ))
-              }
-            </div>
-          </IonSegmentContent>
         </IonSegmentView>
       </div>
       {
@@ -315,7 +300,7 @@ function HomePage() {
         <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 ${ signedIn() && myPlayLists.length > 0 ? 'mb-4' : 'mb-20'}`}>
           {
             albumList?.map((album) => (
-              <PlayListCardItem key={album.id} data={album} handleClick={goToDetailPlaylist}/>
+              <AlbumCard key={album.id} data={album}/>
             ))
           }
         </div>
