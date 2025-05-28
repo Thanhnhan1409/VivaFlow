@@ -41,7 +41,8 @@ export const useSongModalStore = create<ISongModalState>((set) => ({
     albumId: 0,
     audioId: null,
     temp_popularity: 0,
-    previewAudioUrl: ""
+    previewAudioUrl: "",
+    audioUrl: ""
   },
   setIsOpenSongModal: (isOpenSongModal) => set(() => ({ isOpenSongModal })),
   setCurrentSong: (currentSong) => set(() => ({ currentSong })),

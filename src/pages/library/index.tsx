@@ -1,8 +1,8 @@
 import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonImg, IonTextarea } from '@ionic/react'
 import { addOutline, closeOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
-import { UserDefault, PlayListDefault } from '../../assets'
-import LibraryCard from '../../components/play-list/LibraryCard'
-import ArtistCard from '../../components/artist/ArtistCard'
+import { UserDefault, PlayListDefault } from '@/assets'
+import LibraryCard from '@/components/play-list/LibraryCard'
+import ArtistCard from '@/components/artist/ArtistCard'
 import { useEffect, useRef, useState } from 'react'
 import './styles.scss'
 import { Playlist } from '@/entities'
@@ -10,20 +10,22 @@ import { createPlaylist, getMyPlaylists } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
 import { uploadToCloudinary } from '@/utils/upload'
 import { useAuthStore } from '@/store/auth.store'
+import { useHistory } from 'react-router'
 
 function LibraryPage() {
   
   const modal = useRef<HTMLIonModalElement>(null);
   const input = useRef<HTMLIonInputElement>(null);
+
   const [coverImage, setCoverImage] = useState<string | null>(null)
   const [playlistName, setPlaylistName] = useState("")
   const [playlistDescription, setPlaylistDescription] = useState("")
   const fileInput = useRef<HTMLInputElement>(null);
+  const [playlists, setPlaylists] = useState<Playlist[]>([]);
 
   const { artists } = useFollowedArtistStore();
   const { authUser } = useAuthStore()
 
-  const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const getPlaylistsData = async () => {
     try {
       const [playListsRes, ] = await Promise.all([

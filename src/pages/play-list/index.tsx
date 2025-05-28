@@ -18,15 +18,15 @@ function PlayListPage() {
   const history = useHistory();
   const location = useLocation();
 
-  const { currentPlayList, setCurrentPlayList } = useCurrentPlayListStore();
+  const { currentPlayListWithTracks, currentPlayList } = useCurrentPlayListStore();
   const { recommendedTracks } = useRecommendationSystemStore();
 
   const [pagination, setPagination] = useState({
     pageNumber: 1,
     pageSize: 20
   });
-  const [data, setData] = React.useState<any>(currentPlayList);
-  const [playlistTracks, setPlaylistTracks] = useState<Track[]>();
+  const [data, setData] = React.useState<Playlist>(currentPlayList);
+  const [playlistTracks, setPlaylistTracks] = useState<Track[]>(currentPlayListWithTracks);
   const { id } = useParams<{ id: string }>();
   const [searchType, setSearchType] = useState<string>('name');
   const [searchText, setSearchText] = useState<string>('');
@@ -41,34 +41,33 @@ function PlayListPage() {
     history.goBack();
   }
 
-  const initData = async () => {
-    try {
-      if (type === 'playlist') {
-        const tracksRes = await getTracksByPlayListWithForeign(Number(id));
-        setData(tracksRes);
-        let trackLists: Track[] = [];
-        tracksRes.playlist_track_links?.forEach((link: Pivot_PlaylistTrackLink) => {
-          if(link.track && !trackLists.some((track) => track.id === link.track?.id)) {
-            trackLists.push(link.track);
-          }
-        })
-        setPlaylistTracks(trackLists);
-        setCurrentPlayList(trackLists);
-      } else {
-        const res = await apiGetAlbumById(Number(id));
-        setData(res);
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  }
+  // const initData = async () => {
+  //   try {
+  //     if (type === 'playlist') {
+  //       const tracksRes = await getTracksByPlayListWithForeign(Number(id));
+  //       setData(tracksRes);
+  //       let trackLists: Track[] = [];
+  //       tracksRes.playlist_track_links?.forEach((link: Pivot_PlaylistTrackLink) => {
+  //         if(link.track && !trackLists.some((track) => track.id === link.track?.id)) {
+  //           trackLists.push(link.track);
+  //         }
+  //       })
+  //       setPlaylistTracks(trackLists);
+  //       setCurrentPlayListWithTracks(trackLists);
+  //     } else {
+  //       const res = await apiGetAlbumById(Number(id));
+  //       setData(res);
+  //     }
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }
 
   const getTracksData = async (reset = false) => {
     try {
-      // const currentPage = reset ? 1 : pagination.pageNumber
       const trackRes = await getAllTracks(searchText, pagination.pageNumber, pagination.pageSize);
       const filterList = (trackRes.data as Track[]).filter((track: Track) => {
-        return !currentPlayList.some((item) => item.id === track.id);
+        return !currentPlayListWithTracks.some((item) => item.id === track.id);
       });
       setSearchList(filterList as Track[])
     } catch (error) {
@@ -82,7 +81,7 @@ function PlayListPage() {
         spotifyIds: result,
       });
       const filterList = (tracksRes.data as Track[]).filter((track: Track) => {
-        return !currentPlayList.some((item) => item.id === track.id);
+        return !currentPlayListWithTracks.some((item) => item.id === track.id);
       });
       setSearchList(filterList as Track[]);
     } catch (error) {
@@ -97,41 +96,41 @@ function PlayListPage() {
   }
 
   useEffect(() => {
-    initData();
-  }, []);
+    setPlaylistTracks(currentPlayListWithTracks)
+  }, [currentPlayListWithTracks]);
 
   useEffect(() => {
-    if(searchType === 'name') {
-      getTracksData(true);
-    } else {
-      getTracksByLyrics();
+    setData(currentPlayList);
+  }, [currentPlayList.id])
+
+  useEffect(() => {
+    if(isOpen) {
+        if(searchType === 'name') {
+        getTracksData(true);
+      } else {
+        getTracksByLyrics();
+      }
     }
-  }, [searchText, pagination.pageNumber, pagination.pageSize]);
+  }, [isOpen, searchText, pagination.pageNumber, pagination.pageSize]);
 
   useEffect(() => {
     setSearchList(recommendedTracks);
-  }, [recommendedTracks])
+  }, [recommendedTracks.length])
 
   useEffect(() => {
-    if (type === 'playlist') {
-      setPlaylistTracks(currentPlayList);
-    }
-  }, [currentPlayList.length]);
+    setPlaylistTracks(currentPlayListWithTracks);
+  }, [currentPlayListWithTracks.length]);
 
   return (
     <div className="bg-home-image h-full container pb-[100px]">
       <div className="text-white pt-4 h-full overflow-y-auto">
         <div className="flex items-center bg-header h-[140px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
           <IonIcon icon={chevronBackOutline} className="text-xl" onMouseDown={goBack}/>
-          {/* <div className="relative pl-4 z-100">
-            <CustomSearchInput placeholder="Search for songs" className="pl-4" />
-          </div> */}
-          {/* <ResultList isShow={true} results={[]} /> */}
         </div>
         <div className="mt-30">
           <div className="w-full p-4 flex justify-center">
             <img
-              src={(data as Album)?.coverImageUrl || PlayListDefault}
+              src={data?.coverImageUrl || PlayListDefault}
               className="w-[200px] h-[200px] object-cover rounded-lg"
               alt="Playlist cover"
             />
@@ -139,14 +138,8 @@ function PlayListPage() {
           <div className="mt-2">
             <div>
               <IonText className="text-xl font-bold">
-                {type === 'playlist' ? (data as Playlist)?.name : (data as Album)?.title}
+                {data?.name}
               </IonText>
-              {/* <div className="flex items-center gap-2 mt-2">
-                <IonAvatar className="w-[30px] h-[30px] object-cover rounded-lg">
-                  <IonImg src={fakeData.image} />
-                </IonAvatar>
-                <IonLabel className="text-xs">User name</IonLabel>
-              </div> */}
             </div>
           </div>
           <div className="w-full flex items-center justify-between mt-4">
@@ -163,14 +156,7 @@ function PlayListPage() {
           </div>
           <div className="mt-4 pb-10">
             {
-              type === 'album' ?
-                (data?.tracks as Track[])?.map((track) => (
-                  <CardSongItem
-                    key={track.id}
-                    song={track}
-                  />
-                ))
-                : Boolean(playlistTracks?.length) ?
+              Boolean(playlistTracks?.length) ?
                 (playlistTracks?.map((data) => (
                   <CardSongItem
                     key={data.id}
@@ -231,7 +217,7 @@ function PlayListPage() {
           <ResultList
             isShow={isOpen}
             resultList={searchList} 
-            playListId={type === 'playlist' ? Number(id) : undefined}
+            playListId={Number(id)}
           />
         </IonModal>
     </div>

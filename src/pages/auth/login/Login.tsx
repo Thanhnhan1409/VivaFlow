@@ -101,13 +101,13 @@ function Login() {
             <IonButtons slot="start" onClick={onSubmit}>
               <IonButton color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign in</IonButton>
             </IonButtons>
-            <CustomDivider />
+            {/* <CustomDivider />
             <IonButtons slot="start">
               <IonButton className="w-full py-2 bg-white text-[#892FE0] rounded-xl" expand="block">
                 <IonIcon icon={logoGoogle} slot="start" />
                 <span className="text-md">Sign in with Google</span>
               </IonButton>
-            </IonButtons>
+            </IonButtons> */}
             <div className="text-white text-center mt-2">
               Don't have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign up</span>
             </div>

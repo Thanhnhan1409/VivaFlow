@@ -18,6 +18,7 @@ function UserProfile() {
   }
   const handleLogout = async () => {
     await Preferences.remove({ key: "accessToken" })
+    localStorage.removeItem("accessToken")
     window.location.href = "/login"
   }
 

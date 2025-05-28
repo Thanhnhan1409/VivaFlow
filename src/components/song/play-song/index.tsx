@@ -16,6 +16,7 @@ import { useLikedSongStore } from '@/store/likedSong.store'
 import { useRecentlyTracksStore } from '@/store/recentlyTrack.store'
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store'
 import { Track } from '@/entities'
+import { useAuthStore } from '@/store/auth.store'
 interface IPlaySongItemModal {
   isPlaying: boolean
   setIsPlaying: (isPlaying: boolean) => void
@@ -25,6 +26,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   // const [isScrolled, ] = React.useState<boolean>(false);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
+  const { signedIn } = useAuthStore();
   const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
   const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
@@ -86,7 +88,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
     setListenedTracks();
 
     try {
-      if(!Boolean(id)) return;
+      if(!Boolean(id) || !signedIn()) return;
       const [trackRes, lyricRes] = await Promise.all([
         apiGetTrackById(id),
         apiGetLyricsById(id),
