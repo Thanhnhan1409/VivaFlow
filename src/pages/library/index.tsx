@@ -1,15 +1,15 @@
-import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonInput, IonThumbnail, IonImg, IonTextarea } from '@ionic/react'
-import { addOutline, closeOutline, ellipsisHorizontalOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
-import { RoseAlbum } from '../../assets'
+import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonImg, IonTextarea } from '@ionic/react'
+import { addOutline, closeOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
+import { UserDefault, PlayListDefault } from '../../assets'
 import LibraryCard from '../../components/play-list/LibraryCard'
 import ArtistCard from '../../components/artist/ArtistCard'
 import { useEffect, useRef, useState } from 'react'
-import CustomIonInput from '../../components/custom-input'
 import './styles.scss'
 import { Playlist } from '@/entities'
 import { createPlaylist, getMyPlaylists } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
 import { uploadToCloudinary } from '@/utils/upload'
+import { useAuthStore } from '@/store/auth.store'
 
 function LibraryPage() {
   
@@ -21,6 +21,7 @@ function LibraryPage() {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const { artists } = useFollowedArtistStore();
+  const { authUser } = useAuthStore()
 
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const getPlaylistsData = async () => {
@@ -67,13 +68,12 @@ function LibraryPage() {
     <div className="container bg-image h-full overflow-y-auto library-container">
       <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-10 shadow-xl">
         <div className="flex items-center gap-2">
-          <IonAvatar class="w-[36px] h-auto">
-            <img src={RoseAlbum} alt="user" />
+          <IonAvatar class="w-[36px] h-[36px]">
+            <img src={authUser.avatarImageUrl || UserDefault} alt="user" className="object-cover" />
           </IonAvatar>
           <IonLabel class="text-xl bold">Your library</IonLabel>
         </div>
         <div className="flex items-center gap-2">
-          <IonIcon className="text-xl" icon={ellipsisHorizontalOutline} />
           <IonButton id="open-modal" fill="clear">
             <IonIcon className="text-2xl" icon={addOutline} />
           </IonButton>
@@ -89,8 +89,8 @@ function LibraryPage() {
                   key={item.id}
                   id={item.id}
                   title={item.name}
-                  subTitle={playlists.length + ' songs'}
-                  imgUrl={item.coverImageUrl || RoseAlbum}
+                  subTitle={item.description || ''}
+                  imgUrl={item.coverImageUrl || PlayListDefault}
                 />
               )) : (
                 <IonButton shape="round" className="my-6" onClick={openModal}>Create a playlist</IonButton>
@@ -156,11 +156,13 @@ function LibraryPage() {
                 <div>
                   <IonLabel className="text-lg font-semibold block mb-2 text-white">Playlist Name *</IonLabel>
                   <IonItem className="rounded-lg bg-white/10 backdrop-blur-sm border-0">
-                    <IonInput
+                    <IonTextarea
                       value={playlistName}
                       onIonInput={(e) => setPlaylistName(e.detail.value!)}
-                      placeholder="My Awesome Playlist"
+                      placeholder="Your name Playlist"
+                      rows={1}
                       maxlength={50}
+                      className="text-[red]"
                     />
                   </IonItem>
                   <p className="text-xs text-white/60 mt-1">{playlistName.length}/50 characters</p>
@@ -176,7 +178,7 @@ function LibraryPage() {
                       placeholder="Describe your playlist..."
                       rows={3}
                       maxlength={200}
-                      className="text-white placeholder:text-white/60"
+                      className="text-white placeholder:text-red/60"
                     />
                   </IonItem>
                   <p className="text-xs text-white/60 mt-1">{playlistDescription.length}/200 characters</p>

@@ -1,5 +1,5 @@
 import { IonIcon, IonLabel } from '@ionic/react'
-import { RoseAlbum } from '../../assets'
+import { SongDefault } from '../../assets'
 import { playCircle } from 'ionicons/icons'
 import { Track } from '@/entities'
 import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack } from '@/api'
@@ -31,7 +31,7 @@ function RecommendationCard({track}: IProps) {
   }
   return (
     <div className="relative w-24" onClick={handleClick}>
-      <img src={RoseAlbum} className="w-22 h-22 rounded-xl" />
+      <img src={track?.coverImageUrl || SongDefault} className="w-22 h-22 rounded-xl object-cover" />
       <div>
         <IonIcon icon={playCircle} color="primary" className="absolute top-15 right-2 text-xl" />
         <div className="flex flex-col justify-center mt-2 w-full min-w-24">

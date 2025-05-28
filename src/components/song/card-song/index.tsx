@@ -1,12 +1,11 @@
 import { IonIcon, IonItem, IonLabel, IonList, IonModal } from '@ionic/react'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { ellipsisHorizontalOutline } from 'ionicons/icons';
-import { RoseAlbum } from '../../../assets';
+import { SongDefault } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store'; 
 import { Track } from '@/entities';
-import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack, dislikeTrack, likeTrack, removeTrackFromPlaylist } from '@/api';
+import { dislikeTrack, likeTrack, removeTrackFromPlaylist } from '@/api';
 import { useLikedSongStore } from '@/store/likedSong.store';
-import { useRecentlyTracksStore } from '@/store/recentlyTrack.store';
 import { useCurrentPlayListStore } from '@/store/currentPlayList.store';
 
 interface ICardSongItemProps {
@@ -18,7 +17,7 @@ function DisplayItem({song}: ICardSongItemProps) {
   return (
     <div className="flex gap-2 items-center max-w-full w-fit">
       <img
-        src={RoseAlbum}
+        src={song?.coverImageUrl || SongDefault}
         alt=""
         width={50}
         height={50}
@@ -112,7 +111,7 @@ function CardSongItem({song, playlistId}: ICardSongItemProps) {
     // setListenedTracks();
     console.log('song', song);
     if(isOpen) return; 
-    localStorage.setItem('currentSong', JSON.stringify(song));
+    song?.id && localStorage.setItem('currentSong', JSON.stringify(song));
     setCurrentSong(song);
     setCurrentTrackId(song?.id || -1);
 

@@ -42,7 +42,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
       }
       console.log('heheh1212');
       
-      localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[nextIndex]));
+      recommendedTracks[nextIndex]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[nextIndex]));
       setCurrentSong(recommendedTracks[nextIndex]);
       setCurrentTrackId(recommendedTracks[nextIndex]?.id);
       setIsPlaying(true); // auto play
@@ -104,7 +104,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
       index = recommendedTracks.length - 1;
     }
 
-    localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[index]));
+    recommendedTracks[index]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[index]));
     setCurrentSong(recommendedTracks[index]);
     setCurrentTrackId(recommendedTracks[index]?.id);
     audioRef.current.src = recommendedTracks[index]?.audioUrl || '';

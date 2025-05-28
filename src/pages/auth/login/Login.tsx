@@ -75,7 +75,7 @@ function Login() {
       <div className="overlay"></div>
       <div className="login-form flex flex-col h-full justify-center">
         <div className="flex flex-col items-center gap-2 mb-20">
-          <img src={LogoIcon} alt="VivaFlow" />
+          <img src={LogoIcon} alt="VivaFlow" className="object-cover" />
           <div className="text-xl font-bold text-white">Sign in to VivaFlow</div>
         </div>
         <form className="login-form flex flex-col gap-8">

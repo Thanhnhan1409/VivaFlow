@@ -1,5 +1,5 @@
 import { Album, Playlist } from '@/entities';
-import { RoseAlbum } from '../../assets'
+import { PlayListDefault } from '../../assets'
 
 interface IPlayListCardItemProps {
   data: Playlist | Album;
@@ -10,7 +10,7 @@ function PlayListCardItem({data, handleClick}: IPlayListCardItemProps) {
   return (
     <div className="flex flex-col gap-2 w-[208px] flex-shrink-0" onClick={() => handleClick(data.id)}>
       <img
-        src={data?.coverImageUrl || RoseAlbum}
+        src={data?.coverImageUrl || PlayListDefault}
         alt="album"
         width={208}
         height={208}

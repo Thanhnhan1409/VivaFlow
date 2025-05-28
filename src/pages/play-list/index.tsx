@@ -1,5 +1,5 @@
 import { IonIcon, IonModal, IonRadio, IonText } from '@ionic/react'
-import { RoseAlbum } from '../../assets'  
+import { PlayListDefault } from '../../assets'  
 import { add, chevronBackOutline, playCircle } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import './style.scss'
@@ -131,7 +131,7 @@ function PlayListPage() {
         <div className="mt-30">
           <div className="w-full p-4 flex justify-center">
             <img
-              src={(data as Album)?.coverImageUrl || RoseAlbum}
+              src={(data as Album)?.coverImageUrl || PlayListDefault}
               className="w-[200px] h-[200px] object-cover rounded-lg"
               alt="Playlist cover"
             />

@@ -1,7 +1,7 @@
 import { IonIcon } from '@ionic/react';
 import { heartOutline, heartSharp, pauseCircle, playCircle } from 'ionicons/icons';
 import React, { useEffect } from 'react';
-import { RoseAlbum } from '../../../assets';
+import { SongDefault } from '../../../assets';
 import { useSongModalStore } from '@/store/song.store';
 import PlaySongItemModal from '../play-song';
 import { Track } from '@/entities';
@@ -64,11 +64,11 @@ function DisplaySong() {
     >
       <div className="flex items-center gap-3">
         <img
-          src={RoseAlbum}
+          src={song?.coverImageUrl ||SongDefault}
           alt="album"
           width={70}
           height={70}
-          className="absolute rounded-lg top-[-15px] w-[70px] h-[70px]"
+          className="absolute rounded-lg top-[-15px] w-[70px] h-[70px] object-cover"
         />
         <div className="flex flex-col pl-20 text-white">
           <div className="flex flex-col text-white">

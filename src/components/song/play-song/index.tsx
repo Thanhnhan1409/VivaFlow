@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react'
 import './style.scss'
-import Song_Cover from '../../../assets/images/rose_album.jpg'
+import {SongDefault} from '@/assets'
 import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
-  ellipsisHorizontalOutline,
   heartOutline,
   heartSharp
 } from 'ionicons/icons'
@@ -87,13 +86,14 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
     setListenedTracks();
 
     try {
+      if(!Boolean(id)) return;
       const [trackRes, lyricRes] = await Promise.all([
-        apiGetTrackById(id || -1),
-        apiGetLyricsById(id || -1),
-        apiTrackListenToTrack(id || -1)
+        apiGetTrackById(id),
+        apiGetLyricsById(id),
+        apiTrackListenToTrack(id)
       ])
       setRecentlyTracks(trackRes.spotifyTrackId || '');
-      localStorage.setItem('currentSong', JSON.stringify(trackRes));
+      if (trackRes.id) localStorage.setItem('currentSong', JSON.stringify(trackRes));
       setCurrentSong(trackRes);
       setCurrentLyrics(lyricRes);
     } catch (error) {
@@ -134,7 +134,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
           <SwiperSlide className="overflow-hidden">
             <div className="container overflow-hidden bg-image h-[100vh] flex flex-col gap-6 p-4">
               <div className="w-full flex justify-center pt-25">
-                <img className="w-full rounded-lg" src={Song_Cover} alt="song" />
+                <img className="w-full rounded-lg object-cover" src={currentSong?.coverImageUrl || SongDefault} alt="song" />
               </div>
               <div className="w-full flex items-center justify-between">
                 <div className="flex flex-col items-start justify-center">
@@ -173,9 +173,6 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
                   {line}
                 </div>
               ))}
-              <div className="text-xl text-white">
-                heheh
-              </div>
             </div>
           </SwiperSlide>
         </Swiper>
