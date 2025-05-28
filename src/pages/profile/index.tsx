@@ -8,11 +8,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Preferences } from '@capacitor/preferences'
 import { useAuthStore } from '@/store/auth.store'
 import { getFavoriteTracks } from '@/api'
+import { useFollowedArtistStore } from '@/store/followedArtist.store'
 
 function UserProfile() {
   const { authUser } = useAuthStore();
   const [likedTracks, setLikedTracks] = useState<Pivot_UserFavouriteTrack[]>([]);
   const modalRef = useRef<HTMLIonModalElement>(null);
+  const { artists } = useFollowedArtistStore();
   const handleOpenModal = () => {
     modalRef.current?.present();
   }
@@ -26,7 +28,6 @@ function UserProfile() {
     try {
       const res = await getFavoriteTracks();
       setLikedTracks(res);
-      
     } catch (error) {
       console.log(error);
     }
@@ -52,12 +53,12 @@ function UserProfile() {
           <IonLabel>{authUser?.email}</IonLabel>
           <div className="flex items-center gap-4 justify-between">
             <div className="flex flex-col flex-1">
-              <IonLabel>Liked</IonLabel>
-              <IonLabel>0</IonLabel>
+              <IonLabel>Liked Songs</IonLabel>
+              <IonLabel>{likedTracks.length || 0}</IonLabel>
             </div>
             <div className="flex flex-col flex-1">
               <IonLabel>Following</IonLabel>
-              <IonLabel>0</IonLabel>
+              <IonLabel>{artists.length || 0}</IonLabel>
             </div>
           </div>  
         </div>
