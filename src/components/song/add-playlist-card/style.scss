@@ -1,0 +1,22 @@
+@keyframes fadeScaleOut {
+  0% {
+    opacity: 1;
+    visibility: visible;
+    display: flex;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    display: none;
+    visibility: hidden;
+    transform: scale(0.95);
+  }
+}
+
+.fade-out {
+  animation: fadeScaleOut 1s ease-in-out 1s forwards;
+}
+
+.fade-out {
+  animation: fadeScaleOut 0.5s ease-in-out 1s forwards;
+}

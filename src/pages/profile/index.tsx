@@ -83,7 +83,7 @@ function UserProfile() {
               </div>
             )
             : likedTracks?.map((item, index) => (
-              <div className="w-full flex-1">
+              <div className="w-full flex-1" key={index} >
                 {item?.track && <CardSongItem key={index} song={item?.track} />}
               </div>
             ))

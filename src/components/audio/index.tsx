@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { IonIcon, IonRange } from '@ionic/react'; // Import IonRange
 import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, shuffle } from 'ionicons/icons';
 import { useSongModalStore } from '@/store/song.store';
+import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 
 interface IAudioPlayerProps {
   audioUrl?: string;
@@ -13,7 +14,9 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
   const [audio] = useState(new Audio(audioUrl));
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const {currentSong} = useSongModalStore();
+
+  const { recommendedTracks, setRecommendedTracks } = useRecommendationSystemStore();
+  const { setCurrentSong, currentTrackId, currentSong, setCurrentTrackId } = useSongModalStore();
 
   const audioRef = useRef(audio);
 
@@ -30,8 +33,19 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
     };
 
     const handleEnded = () => {
-      setIsPlaying(false);
       setCurrentTime(0);
+      const currentIndex = recommendedTracks.findIndex(track => track.id === currentSong.id);
+      let nextIndex = currentIndex + 1;
+      
+      if (nextIndex >= recommendedTracks.length) {
+        nextIndex = 0;
+      }
+      console.log('heheh1212');
+      
+      recommendedTracks[nextIndex]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[nextIndex]));
+      setCurrentSong(recommendedTracks[nextIndex]);
+      setCurrentTrackId(recommendedTracks[nextIndex]?.id);
+      setIsPlaying(true); // auto play
     };
 
     currentAudio.addEventListener('loadeddata', setAudioData);
@@ -81,18 +95,33 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
         audioRef.current.play();
       }
     }
-  }, [currentSong.id])
+  }, [currentTrackId])
+  const changeSong = (number: number) => {
+    const currentIndex = recommendedTracks.findIndex(track => track.id === currentSong.id);
+    let index = currentIndex + number;
+
+    if (index < 0) {
+      index = recommendedTracks.length - 1;
+    }
+
+    recommendedTracks[index]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[index]));
+    setCurrentSong(recommendedTracks[index]);
+    setCurrentTrackId(recommendedTracks[index]?.id);
+    audioRef.current.src = recommendedTracks[index]?.audioUrl || '';
+    audioRef.current.load();
+    audioRef.current.play();
+  }
 
   return (
     <div>
-      <div className="flex items-center justify-center gap-8" onClick={togglePlay}>
-        <IonIcon icon={playSkipBack} className="text-4xl"/>
+      <div className="flex items-center justify-center gap-8">
+        <IonIcon icon={playSkipBack} className="text-4xl" onClick={() => changeSong(-1)}/>
         {isPlaying ? (
-          <IonIcon icon={pauseCircle} className="text-4xl" />
+          <IonIcon icon={pauseCircle} className="text-4xl" onClick={togglePlay} />
         ) : (
-          <IonIcon icon={playCircle} className="text-4xl" />
+          <IonIcon icon={playCircle} className="text-4xl" onClick={togglePlay} />
         )}
-        <IonIcon icon={playSkipForward} className="text-4xl" />
+        <IonIcon icon={playSkipForward} className="text-4xl" onClick={() => changeSong(1)} />
       </div>
 
       {/* Progress Bar */}

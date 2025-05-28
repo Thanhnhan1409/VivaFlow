@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react'
 import './style.scss'
-import Song_Cover from '../../../assets/images/rose_album.jpg'
+import {SongDefault} from '@/assets'
 import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
-  ellipsisHorizontalOutline,
   heartOutline,
   heartSharp
 } from 'ionicons/icons'
@@ -12,7 +11,7 @@ import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { useSongModalStore } from '@/store/song.store'; 
 import AudioPlayer from '@/components/audio'
-import { dislikeTrack, getRecommendationTracks, getTracksByConditions, likeTrack } from '@/api'
+import { apiGetLyricsById, apiGetTrackById, apiTrackListenToTrack, dislikeTrack, getRecommendationTracks, getTracksByConditions, likeTrack } from '@/api'
 import { useLikedSongStore } from '@/store/likedSong.store'
 import { useRecentlyTracksStore } from '@/store/recentlyTrack.store'
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store'
@@ -24,20 +23,22 @@ interface IPlaySongItemModal {
 
 function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   // const [isScrolled, ] = React.useState<boolean>(false);
-  const modalContentRef = React.useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
+  const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
+  const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
   const { listenedTracks, recentlyTracks } = useRecentlyTracksStore();
-  const { currentSong, currentLyrics } = useSongModalStore();
+  const { currentSong, currentLyrics, currentTrackId } = useSongModalStore();
   const { recommendedTracks, setRecommendedTracks } = useRecommendationSystemStore();
 
-  const [relatedSongs, setRelatedSongs] = React.useState<Track[]>(recommendedTracks);
+  const [relatedSongs, setRelatedSongs] = React.useState<Track[]>([]);
 
   const onCloseModal = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     // setIsOpenSongModal(!isOpenSongModal);
     document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
+    setCurrentSlide(0);
   }
 
   const handleHeartClick = async (e: React.MouseEvent) => {
@@ -74,8 +75,36 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   }
 
   useEffect(() => {
-    getRecommendList()
+    getRecommendList();
   }, [listenedTracks]);
+
+  React.useEffect(() => {
+    setRelatedSongs(recommendedTracks);
+  }, [recommendedTracks]);
+
+  const handleChangeSong = async (id: number) => {
+    setListenedTracks();
+
+    try {
+      if(!Boolean(id)) return;
+      const [trackRes, lyricRes] = await Promise.all([
+        apiGetTrackById(id),
+        apiGetLyricsById(id),
+        apiTrackListenToTrack(id)
+      ])
+      setRecentlyTracks(trackRes.spotifyTrackId || '');
+      if (trackRes.id) localStorage.setItem('currentSong', JSON.stringify(trackRes));
+      setCurrentSong(trackRes);
+      setCurrentLyrics(lyricRes);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  React.useEffect(() => {
+
+    handleChangeSong(currentTrackId);
+  }, [currentTrackId]);
 
   return (
     <IonModal id="modalSong" isOpen={true} className="bg-[#D9D9D9]/30 rounded-t-3xl -z-10">
@@ -97,18 +126,20 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
           loop={false}
           autoplay={false}
           scrollbar={false}
+          touchStartPreventDefault={false}
+          allowTouchMove={true} 
           onSlideChange={(slide) => setCurrentSlide(slide.activeIndex)}
           className="bg-image"
         >
           <SwiperSlide className="overflow-hidden">
-            <div ref={modalContentRef} id="song-container" className="container overflow-hidden bg-image h-[100vh] flex flex-col gap-6 p-4">
+            <div className="container overflow-hidden bg-image h-[100vh] flex flex-col gap-6 p-4">
               <div className="w-full flex justify-center pt-25">
-                <img className="w-full rounded-lg" src={Song_Cover} alt="song" />
+                <img className="w-full rounded-lg object-cover" src={currentSong?.coverImageUrl || SongDefault} alt="song" />
               </div>
               <div className="w-full flex items-center justify-between">
                 <div className="flex flex-col items-start justify-center">
-                  <p className="text-lg font-bold">{currentSong.title}</p>
-                  <p className="text-[#a5a5a5]">{currentSong.artistNames}</p>
+                  <p className="text-lg font-bold text-start">{currentSong?.title}</p>
+                  <p className="text-[#a5a5a5] text-start">{currentSong?.artistNames}</p>
                 </div>
                 <IonIcon
                   icon={!likedTrackIdList.some(id => id === currentSong?.id) ? heartOutline : heartSharp}
@@ -127,10 +158,10 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
+            <div className="h-[100vh] bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
             {
-              relatedSongs.map((track, index) => (
-                <CardSongItem key={index} song={track}/>
+              relatedSongs.map((track) => (
+                <CardSongItem key={track.id} song={track} />
               ))
             }
             </div>
@@ -141,7 +172,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
                 <div key={index} className="text-white text-lg font-bold pb-4 text-start">
                   {line}
                 </div>
-              ))} 
+              ))}
             </div>
           </SwiperSlide>
         </Swiper>

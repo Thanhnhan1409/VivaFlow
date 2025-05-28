@@ -18,6 +18,7 @@ import { useFollowedArtistStore } from '@/store/followedArtist.store';
 import RecommendedArtistCard from '@/components/artist/RecommendedCard';
 import { useLikedSongStore } from '@/store/likedSong.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
+import { useSongModalStore } from '@/store/song.store';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -32,6 +33,8 @@ function HomePage() {
   const { setArtists } = useFollowedArtistStore();
   const { signedIn } = useAuthStore();
   const { recommendedTracks, recommendedArtists, setRecommendedArtists, setRecommendedTracks } = useRecommendationSystemStore();
+  const { setCurrentSong, currentSong, setCurrentTrackId } = useSongModalStore();
+  
   const history = useHistory()
 
   const searchRef = useRef<HTMLDivElement | null>(null);
@@ -109,23 +112,15 @@ function HomePage() {
   }
   const getTracksData = async (reset = false) => {
     try {
-      const currentPage = reset ? 1 : pagination.pageNumber
+      // const currentPage = reset ? 1 : pagination.pageNumber
       const trackRes = await getAllTracks(searchText, pagination.pageNumber, pagination.pageSize);
-      if (trackRes?.data.length === 0) {
-        setHasMore(false);
-      } else {
-        if (reset) {
-          setTrackList(trackRes?.data as Track[])
-          setSearchList(trackRes?.data as Track[])
-        } else {
-          setTrackList((prev) => [...prev, ...trackRes.data as Track[]])
-          setSearchList((prev) => [...prev, ...trackRes.data as Track[]])
-        }
-
-        setPagination((prev) => ({
-          ...prev,
-          pageNumber: currentPage + 1,
-        }))
+      setSearchList(trackRes?.data as Track[])
+      if(!focused) {
+        setTrackList(trackRes?.data as Track[])
+      }
+      if(!currentSong.id) {
+        setCurrentSong((trackRes?.data[0] as Track) || null);
+        setCurrentTrackId((trackRes?.data[0] as Track)?.id || -1);
       }
     } catch (error) {
       console.log(error);
@@ -152,7 +147,6 @@ function HomePage() {
     setSearchType(type);
     setFocused(true);
   }
-
   
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -230,11 +224,11 @@ function HomePage() {
       <ResultList isShow={focused} resultList={searchList} handleClick={() => setFocused(false)} />
       {signedIn() && 
         <div className="flex flex-col gap-2 items-start my-4 mt-18">
-          <IonLabel>Just for You</IonLabel>
+          <IonLabel className="text-lg font-semibold my-2">Just for You</IonLabel>
           <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
             {
-              suggestedTracks.map((track, index) => (
-                <RecommendationCard key={index} track={track} />
+              suggestedTracks.map((track) => (
+                <RecommendationCard key={track.id} track={track} />
               ))
             }
           </div>
@@ -254,8 +248,8 @@ function HomePage() {
           <IonSegmentContent id={'Tracks'}>
             <div className="flex flex-col w-full">
               {
-                trackList.map((track, index) => (
-                  <CardSongItem key={index} song={track} />
+                trackList.map((track) => (
+                  <CardSongItem key={track.id} song={track} />
                 ))
               }
             </div>
@@ -263,8 +257,8 @@ function HomePage() {
           <IonSegmentContent id={'Artists'}>
             <div className="flex flex-col w-full pl-4 gap-2">
               {
-                artistList.map((artist, index) => (
-                  <ArtistCard key={index} artist={artist} />
+                artistList.map((artist) => (
+                  <ArtistCard key={artist.id} artist={artist} />
                 ))
               }
             </div>
@@ -316,8 +310,8 @@ function HomePage() {
             <div className="text-lg font-semibold my-4">Your Playlist</div>
             <div className="flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-20">
               {
-                myPlayLists?.map((playList, index) => (
-                  <PlayListCardItem key={index} data={playList} handleClick={goToDetailPlaylist}/>
+                myPlayLists?.map((playList) => (
+                  <PlayListCardItem key={playList.id} data={playList} handleClick={goToDetailPlaylist}/>
                 ))
               }
             </div>

@@ -99,7 +99,7 @@ function Register() {
       <div className="overlay"></div>
       <div className="login-form flex flex-col justify-center">
         <div className="flex flex-col items-center gap-2 mb-10 mt-34">
-          <img src={Logo} alt="VivaFlow" />
+          <img src={Logo} alt="VivaFlow" className="object-cover" />
           <div className="text-xl font-bold text-white">Sign up to VivaFlow</div>
         </div>
         <form className="login-form flex flex-col gap-8 mt-20">

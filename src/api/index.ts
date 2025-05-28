@@ -1,6 +1,6 @@
 import { $get, $post, $put } from "@/utils/axios"
-import { FindManyTrackQueryDto, LoginDto, PlayListDTO, RegisterDto, UpdateUserDto } from "./req.dto"
-import { LoginRespDto, RecommendationRespDto } from "./res.dto"
+import { AddTrackToPlaylistDto, FindManyTrackQueryDto, LoginDto, PlayListDTO, RegisterDto, UpdateUserDto } from "./req.dto"
+import { LoginRespDto, PlaylistWithForeign, RecommendationRespDto } from "./res.dto"
 import { Album, Artist, FindManyArtistQueryDto, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
 import { $recommendationPost } from "@/utils/recommendationAxios"
 import { $searchGet } from "@/utils/searchAxios"
@@ -31,7 +31,7 @@ export const updateProfile = async (payload: UpdateUserDto ) => {
 /**
  * Get Recommendation by recent played tracks, if it's empty, get random most played tracks
  */
-export async function getAllTracks(searchText: string, pageNumber: number = 1, pageSize: number = 10) {
+export async function getAllTracks(searchText: string, pageNumber: number = 1, pageSize: number = 20) {
     return $get<ResponseData>(`/track?searchText=${searchText}&pageNumber=${pageNumber}&pageSize=${pageSize}`).then(
         (resp) => resp.data
     )
@@ -79,7 +79,7 @@ export async function getFavoriteTracks() {
 }
 
 export async function getTracksByPlayListWithForeign(playlistId: number) {
-    return $get<any[]>(`/playlist/tracks-with-foreign/${playlistId}`).then((resp) => resp.data)
+    return $get<PlaylistWithForeign>(`/playlist/tracks-with-foreign/${playlistId}`).then((resp) => resp.data)
 }
 
 export async function getMyPlaylists() {
@@ -103,19 +103,16 @@ export async function updatePlaylist(
     )
 }
 
-export async function addTrackToPlaylist(playlistId: number, trackId: number) {
-    return $post<Playlist>(`/playlist/add-track/${playlistId}/${trackId}`).then(
+export async function addTrackToPlaylist(payload: AddTrackToPlaylistDto) {
+    return $post<Playlist>(`/playlist/add-track`, payload).then(
         (resp) => resp.data
     )
 }
 
-export async function removeTrackFromPlaylist(
-    playlistId: number,
-    trackId: number
-) {
-    return $post<Playlist>(
-        `/playlist/remove-track/${playlistId}/${trackId}`
-    ).then((resp) => resp.data)
+export async function removeTrackFromPlaylist(payload: AddTrackToPlaylistDto) {
+    return $post<Playlist>(`/playlist/remove-track`, payload).then(
+        (resp) => resp.data
+    )
 }
 
 export async function updatePlaylistCover(playlistId: number, file: File) {

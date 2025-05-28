@@ -74,12 +74,6 @@ function App() {
               <IonIcon icon={library} />
               <IonLabel>Library</IonLabel>
             </IonTabButton>
-
-            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="search" href="/artist/1">
-              <IonIcon icon={search} />
-              <IonLabel>Search</IonLabel>
-            </IonTabButton>
-            
             { signedIn() && <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
               <IonIcon icon={radio} />
               <IonLabel>Profile</IonLabel>

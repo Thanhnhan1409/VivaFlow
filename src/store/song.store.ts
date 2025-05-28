@@ -3,15 +3,21 @@ import { create } from "zustand";
 
 interface ISongModalState {
   isOpenSongModal: boolean;
+  currentTrackId: number;
   currentSong: Track;
   currentLyrics: Lyrics;
+  relatedList: Track[];
   setIsOpenSongModal: (isOpen: boolean) => void;
   setCurrentSong: (currentSong: Track) => void;
   setCurrentLyrics: (currentLyrics: Lyrics) => void;
+  setRelatedList: (relatedList: Track[]) => void;
+  setCurrentTrackId: (currentTrackId: number) => void;
 }
 
-const initialSongModalState: Pick<ISongModalState, 'isOpenSongModal'> = {
+const initialSongModalState: Pick<ISongModalState, 'isOpenSongModal'| 'relatedList' | 'currentTrackId'> = {
   isOpenSongModal: false,
+  relatedList: [],
+  currentTrackId: 0,
 }
 
 export const useSongModalStore = create<ISongModalState>((set) => ({
@@ -40,4 +46,6 @@ export const useSongModalStore = create<ISongModalState>((set) => ({
   setIsOpenSongModal: (isOpenSongModal) => set(() => ({ isOpenSongModal })),
   setCurrentSong: (currentSong) => set(() => ({ currentSong })),
   setCurrentLyrics: (currentLyrics) => set(() => ({ currentLyrics })),
+  setRelatedList: (relatedList) => set(() => ({ relatedList })),
+  setCurrentTrackId: (currentTrackId) => set(() => ({ currentTrackId })),
 }));

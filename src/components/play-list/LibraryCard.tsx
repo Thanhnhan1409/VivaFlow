@@ -9,7 +9,7 @@ interface IProps {
   imgUrl?: string
 }
 
-function LibraryCard({id, title, subTitle, imgUrl, type = 'playlist' }: IProps) {
+function LibraryCard({id, title, subTitle = '', imgUrl, type = 'playlist' }: IProps) {
   const history = useHistory();
 
   const handleClick = () => {
@@ -27,7 +27,7 @@ function LibraryCard({id, title, subTitle, imgUrl, type = 'playlist' }: IProps) 
       />
       <div>
         <p className="text-lg">{ title || 'R&B Playlist'}</p>
-        <p className="text-sm text-[#a5a5a5]">{subTitle || '4 songs'}</p>
+        <p className="text-sm text-[#a5a5a5]">{subTitle}</p>
       </div>
     </div>
   )

@@ -54,7 +54,7 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
         <div className="bg-image w-full h-full pt-30">
           <div className="flex items-center gap-4 flex-col">
             <IonAvatar className="w-[120px] h-[120px] mx-auto">
-              <img src={avatarImageUrl || RoseAlbum} alt="user" className="w-[120px] h-[120px]" />
+              <img src={avatarImageUrl || RoseAlbum} alt="user" className="w-[120px] h-[120px] object-cover" />
             </IonAvatar>
             <input
               ref={fileInput}
