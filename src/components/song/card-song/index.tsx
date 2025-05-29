@@ -39,7 +39,7 @@ function CardSongItem({song, playlistId}: ICardSongItemProps) {
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
   const {setCurrentSong, setCurrentLyrics, setCurrentTrackId} = useSongModalStore();
   // const { setRecentlyTracks, setListenedTracks } = useRecentlyTracksStore();
-  const { removeItemFromCurrentPlayList } = useCurrentPlayListStore();
+  const { removeItemFromCurrentPlayListWithTracks } = useCurrentPlayListStore();
 
   const handleHeartClick = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -66,7 +66,7 @@ function CardSongItem({song, playlistId}: ICardSongItemProps) {
         trackId: song?.id || -1,
         playlistId: playlistId || -1
       })
-      removeItemFromCurrentPlayList(song.id || -1);
+      removeItemFromCurrentPlayListWithTracks(song.id || -1);
     } catch (error) {
       console.log('Error removing song from playlist:', error);
     }

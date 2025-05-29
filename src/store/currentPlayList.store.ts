@@ -1,24 +1,37 @@
-import { Track } from "@/entities";
+import { Playlist, Track } from "@/entities";
 import { create } from "zustand";
 
 interface ICurrentPlayListState {
-  currentPlayList: Track[];
-  setCurrentPlayList: (currentPlayList: Track[]) => void; 
-  addItemToCurrentPlayList: (item: Track) => void;
-  removeItemFromCurrentPlayList: (item: number) => void;
+  currentPlayListWithTracks: Track[];
+  currentPlayList: Playlist;
+  setCurrentPlayList: (currentPlayList: Playlist) => void;
+  setCurrentPlayListWithTracks: (currentPlayListWithTracks: Track[]) => void; 
+  addItemToCurrentPlayListWithTracks: (item: Track) => void;
+  removeItemFromCurrentPlayListWithTracks: (item: number) => void;
 }
 
-const initialCurrentPlayListState: Pick<ICurrentPlayListState, "currentPlayList"> = {
-  currentPlayList: [],
+const initialCurrentPlayListState: Pick<ICurrentPlayListState, "currentPlayListWithTracks"| "currentPlayList"> = {
+  currentPlayListWithTracks: [],
+  currentPlayList: {
+    id: -1,
+    name: "",
+    description: "",
+    coverImageUrl: "",
+    ownerUserId: 0,
+    createdAt: null,
+    updatedAt: null,
+    trackCount: 0
+  },
 };
 
 export const useCurrentPlayListStore = create<ICurrentPlayListState>((set) => ({
   ...initialCurrentPlayListState,
-  setCurrentPlayList: (currentPlayList: Track[]) => set(() => ({currentPlayList})),
-  addItemToCurrentPlayList: (item: Track) => set((state) => ({
-    currentPlayList: [...state.currentPlayList, item],
+  setCurrentPlayList: (currentPlayList: Playlist) => set(() => ({currentPlayList})),
+  setCurrentPlayListWithTracks: (currentPlayListWithTracks: Track[]) => set(() => ({currentPlayListWithTracks})),
+  addItemToCurrentPlayListWithTracks: (item: Track) => set((state) => ({
+    currentPlayListWithTracks: [...state.currentPlayListWithTracks, item],
   })),
-  removeItemFromCurrentPlayList: (item: number) => set((state) => ({
-    currentPlayList: state.currentPlayList.filter((track) => track.id !== item),
+  removeItemFromCurrentPlayListWithTracks: (item: number) => set((state) => ({
+    currentPlayListWithTracks: state.currentPlayListWithTracks.filter((track) => track.id !== item),
   })),
 }));

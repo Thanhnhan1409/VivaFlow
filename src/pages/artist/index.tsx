@@ -1,5 +1,5 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { RoseAlbum } from '../../assets'
 import { chevronBackOutline } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
@@ -7,25 +7,20 @@ import { useHistory, useParams } from 'react-router'
 import { Artist } from '@/entities'
 import { getTracksOfArtist, toggleFollowArtist } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
+import { useCurrentArtistStore } from '@/store/currentArtist.store'
 
 function ArtistPage() {
   const history = useHistory();
   const { id } = useParams<{ id: string }>();
   const [artist, setArtist] = useState<Artist>();
+
+  const { currentArtist } = useCurrentArtistStore();
   const {artists: followedArtists, setArtists: setFollowedArtists} = useFollowedArtistStore();
 
   const goBack = () => {
     history.goBack();
   }
 
-  const getTracksOfArtistData = async () => {
-    try {
-      const res = await getTracksOfArtist(Number(id));
-      setArtist(res);
-    } catch (error) {
-      console.error(error);
-    }
-  }
 
   const handleFollow = async () => {
     try {
@@ -44,9 +39,11 @@ function ArtistPage() {
     }
   }
 
+
   useEffect(() => {
-    getTracksOfArtistData();
-  }, []);
+    setArtist(currentArtist);
+  }, [currentArtist.id]);
+
 
   return (
     <div className="bg-playlist-image h-full pb-[90px] text-white overflow-y-auto">
@@ -55,7 +52,7 @@ function ArtistPage() {
           <IonIcon icon={chevronBackOutline} className="text-xl" onClick={goBack}/>
           {/* <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" /> */}
         </div>
-        <IonImg src={artist?.avatarImageUrl || RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-4rem]"/>
+        <IonImg src={artist?.avatarImageUrl || ''} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-4rem]"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 z-100 p-6 flex flex-col gap-4 w-full">
           <div className="text-2xl bold">{artist?.name}</div>
@@ -71,14 +68,6 @@ function ArtistPage() {
           </div>  
         </div>
       </div>
-      {/*<div className="px-[20px] pt-6">
-        <IonLabel>Albums</IonLabel>
-        <div className="flex items-start overflow-x-auto gap-4 w-full flex-nowrap py-4">
-          <PlayListCardItem />
-          <PlayListCardItem />
-          <PlayListCardItem /> 
-        </div>
-      </div>*/}
       <div className="px-[20px] pt-6">
         <IonLabel>Songs</IonLabel>
         <div className="flex flex-col">

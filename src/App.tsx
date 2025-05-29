@@ -36,6 +36,8 @@ import { useLoadingCommonStore } from "./store/loading.store";
 import PickArtistsPage from "./pages/pick-artist";
 import { useAuthStore } from "./store/auth.store";
 import { useEffect } from "react";
+import PrivateRoute from "./pages/auth/PrivateRoute";
+import AlbumPage from "./pages/album";
 
 setupIonicReact();
 
@@ -50,16 +52,17 @@ function App() {
       <IonReactRouter>
         <Route path="/login" render={() => <Login />} exact={true} />
         <Route path="/register" render={() => <Register />} exact={true} />
-        <Route path="/pick-artists" render={() => <PickArtistsPage />} exact={true} />
+        <PrivateRoute path="/pick-artists" component={PickArtistsPage} exact={true} />
         <IonTabs>
           <IonRouterOutlet>
             <Redirect exact path="/" to="/home" />
-            <Route path="/home" render={() => <HomePage />} exact={true} />
-            <Route path="/playlist/:id" render={() => <PlayListPage />} exact={true} />
-            <Route path="/library" render={() => <LibraryPage />} exact={true} />
-            <Route path="/search" render={() => <HomePage />} exact={true} />
-            <Route path="/profile" render={() => <UserProfile />} exact={true} />
-            <Route path="/artist/:id" render={() => <ArtistPage />} exact={true} />
+            <PrivateRoute path="/home" component={HomePage} exact={true} />
+            <PrivateRoute path="/playlist/:id" component={PlayListPage} exact={true} />
+            <PrivateRoute path="/album/:id" component={AlbumPage} exact={true} />
+            <PrivateRoute path="/library" component={LibraryPage} exact={true} />
+            <PrivateRoute path="/search" component={HomePage} exact={true} />
+            <PrivateRoute path="/profile" component={UserProfile} exact={true} />
+            <PrivateRoute path="/artist/:id" component={ArtistPage} exact={true} />
           </IonRouterOutlet>
           <div className="absolute bottom-[0px] left-0 w-full bg-black bg-opacity-80">
             <DisplaySong />
@@ -74,10 +77,10 @@ function App() {
               <IonIcon icon={library} />
               <IonLabel>Library</IonLabel>
             </IonTabButton>
-            { signedIn() && <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
+            <IonTabButton className="bg-black bg-opacity-10 py-4" tab="radio" href="/profile">
               <IonIcon icon={radio} />
               <IonLabel>Profile</IonLabel>
-            </IonTabButton>}
+            </IonTabButton>
           </IonTabBar>
         </IonTabs>
       </IonReactRouter>

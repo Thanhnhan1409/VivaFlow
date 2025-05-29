@@ -55,7 +55,11 @@ export default tseslint.config({
 # 📱 Build APK for Ionic (with Capacitor)
 
 This guide walks through the steps to generate an APK file for testing or release using Ionic and Capacitor.
-
+### 1. Build ứng dụng Ionic
+```bash
+ionic build
+npx cap sync android
+npx cap open android
 ---
 
 ## ✅ Prerequisites

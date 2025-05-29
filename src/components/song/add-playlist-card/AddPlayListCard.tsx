@@ -34,7 +34,7 @@ function DisplayItem({song}: ICardSongItemProps) {
 
 function AddPlayListCard({song, playlistId = -1}: ICardSongItemProps) {
   const [successTracks, setSuccessTracks] = useState<number[]>([]);
-  const { addItemToCurrentPlayList } = useCurrentPlayListStore();
+  const { addItemToCurrentPlayListWithTracks } = useCurrentPlayListStore();
 
   const addToPlayList = async () => {
     try {
@@ -43,7 +43,7 @@ function AddPlayListCard({song, playlistId = -1}: ICardSongItemProps) {
         playlistId: playlistId
       });
       setSuccessTracks(prev => [...prev, song?.id || -1]);
-      addItemToCurrentPlayList(song);
+      addItemToCurrentPlayListWithTracks(song);
     } catch (error) {
       console.log('Error adding song to playlist:', error);
     }

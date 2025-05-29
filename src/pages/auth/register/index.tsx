@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
-import { IonAlert, IonButton, IonButtons, IonInput } from '@ionic/react';
+import { IonAlert, IonButton, IonButtons, IonContent, IonInput, IonModal, IonPage } from '@ionic/react';
 import { mainColor } from '../../../themes/constants';
 import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
@@ -95,10 +95,10 @@ function Register() {
     setValid(prev => ({ ...prev, [field]: isValid }));
   };
   return (
-    <div className="container login-container overflow-y-auto">
+    <IonContent className=" login-container">
+      <div className="container login-container overflow-y-auto">
       <div className="overlay"></div>
-      <div className="login-form flex flex-col justify-center">
-        <div className="flex flex-col items-center gap-2 mb-10 mt-34">
+        <div className="flex flex-col items-center gap-2 mb-10 mt-34 relative z-900">
           <img src={Logo} alt="VivaFlow" className="object-cover" />
           <div className="text-xl font-bold text-white">Sign up to VivaFlow</div>
         </div>
@@ -154,12 +154,12 @@ function Register() {
             <IonButtons slot="start" onClick={onSubmit}>
               <IonButton color={mainColor} className="w-full py-2 bg-[#892FE0] text-white rounded-xl" expand="block">Sign up</IonButton>
             </IonButtons>
-            <CustomDivider />
+            {/* <CustomDivider />
             <IonButtons slot="start">
               <IonButton className="w-full py-2 bg-white text-[#892FE0] rounded-xl" expand="block">
                 <span className="text-md">Sign in with Google</span>
               </IonButton>
-            </IonButtons>
+            </IonButtons> */}
             <div className="text-white text-center mt-2">
               Already have an account? <span onClick={handleClick} className="text-[#892FE0]">Sign in</span>
             </div>
@@ -173,7 +173,7 @@ function Register() {
         buttons={['Ok']}
         onDidDismiss={() => setIsOpenAlert(false)}
       ></IonAlert>
-    </div>
+    </IonContent>
   );
 }
 

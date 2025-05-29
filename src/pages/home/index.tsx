@@ -7,10 +7,9 @@ import RecommendationCard from '@/components/song/RecommendationCard'
 import CustomSearchInput from '@/components/custom-input/CustomSearchInput';
 import ResultList from '@/components/song/ResultList';
 import { useLoadingCommonStore } from '@/store/loading.store';
-import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllLikedTrack, getAllTracks, getFavoriteTracks, getFollowedArtists, getMyPlaylists, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksOfArtist, searchTracksByLyrics } from '@/api';
-import { Album, Artist, Playlist, Track } from '@/entities';
+import { apiGetRecentPlayTracks, getAllAlbums, getAllArtists, getAllArtistsByConditions, getAllTracks, getFavoriteTracks, getFollowedArtists, getMyPlaylists, getPlaylistDetail, getRecommendationArtists, getRecommendationTracks, getTracksByConditions, getTracksByPlayListWithForeign, getTracksOfArtist, searchTracksByLyrics } from '@/api';
+import { Album, Artist, Pivot_PlaylistTrackLink, Playlist, Track } from '@/entities';
 import ArtistCard from '@/components/artist/ArtistCard';
-import LibraryCard from '@/components/play-list/LibraryCard';
 import { useAuthStore } from '@/store/auth.store';
 import { useHistory } from 'react-router'
 import { debounce } from 'lodash';
@@ -19,6 +18,9 @@ import RecommendedArtistCard from '@/components/artist/RecommendedCard';
 import { useLikedSongStore } from '@/store/likedSong.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 import { useSongModalStore } from '@/store/song.store';
+import AlbumCard from '@/components/play-list/AlbumCard';
+import { useCurrentPlayListStore } from '@/store/currentPlayList.store';
+import { useNextSongListStore } from '@/store/nextSongList.store';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -34,6 +36,7 @@ function HomePage() {
   const { signedIn } = useAuthStore();
   const { recommendedTracks, recommendedArtists, setRecommendedArtists, setRecommendedTracks } = useRecommendationSystemStore();
   const { setCurrentSong, currentSong, setCurrentTrackId } = useSongModalStore();
+  const { setCurrentPlayList, setCurrentPlayListWithTracks } = useCurrentPlayListStore();
   
   const history = useHistory()
 
@@ -55,7 +58,8 @@ function HomePage() {
   const [suggestedTracks, setSuggestedTracks] = useState<Track[]>(recommendedTracks);
   const [searchList, setSearchList] = useState<Track[]>([]);
 
-  const { setLikedTrackIdList } = useLikedSongStore()
+  const { setLikedTrackIdList } = useLikedSongStore();
+  const { setNextSongList } = useNextSongListStore();
 
   const initData = async () => {
     try {
@@ -97,6 +101,7 @@ function HomePage() {
           const suggestedTracksRes = await getTracksByConditions({
             spotifyIds: tracksResult,
           });
+          setNextSongList(suggestedTracksRes.data as Track[]);
           setSuggestedTracks(suggestedTracksRes.data as Track[]);
           setRecommendedTracks(suggestedTracksRes.data as Track[]);
         }
@@ -126,8 +131,23 @@ function HomePage() {
       console.log(error);
     }
   }
-  const goToDetailPlaylist = (id: number) => {
-    history.push(`/playlist/${id}`)
+  const goToDetailPlaylist = async (id: number) => {
+    try {
+      const playlistRes = await getPlaylistDetail(id);
+      setCurrentPlayList(playlistRes);
+      const tracksRes = await getTracksByPlayListWithForeign(Number(id));
+      let trackLists: Track[] = [];
+      tracksRes.playlist_track_links?.forEach((link: Pivot_PlaylistTrackLink) => {
+        if(link.track && !trackLists.some((track) => track.id === link.track?.id)) {
+          trackLists.push(link.track);
+        }
+      })
+      setNextSongList(trackLists);
+      setCurrentPlayListWithTracks(trackLists);
+      history.push(`/playlist/${id}`);
+    } catch (error) {
+      console.log('Error navigating to playlist:', error);
+    }
   }
 
   const getTracksByLyrics = async () => {
@@ -263,21 +283,6 @@ function HomePage() {
               }
             </div>
           </IonSegmentContent>
-          <IonSegmentContent id={'Albums'}>
-            <div className="flex flex-col w-full pl-4 gap-2">
-              {
-                albumList.map((album) => (
-                  <LibraryCard
-                    id={album.id}
-                    key={album.id}
-                    title={album.title}
-                    subTitle={album.artist?.name}
-                    imgUrl={album?.coverImageUrl || ''}
-                  />
-                ))
-              }
-            </div>
-          </IonSegmentContent>
         </IonSegmentView>
       </div>
       {
@@ -299,7 +304,7 @@ function HomePage() {
         <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 ${ signedIn() && myPlayLists.length > 0 ? 'mb-4' : 'mb-20'}`}>
           {
             albumList?.map((album) => (
-              <PlayListCardItem key={album.id} data={album} handleClick={goToDetailPlaylist}/>
+              <AlbumCard key={album.id} data={album}/>
             ))
           }
         </div>
