@@ -20,6 +20,7 @@ import { useRecommendationSystemStore } from '@/store/recommendationSystem.store
 import { useSongModalStore } from '@/store/song.store';
 import AlbumCard from '@/components/play-list/AlbumCard';
 import { useCurrentPlayListStore } from '@/store/currentPlayList.store';
+import { useNextSongListStore } from '@/store/nextSongList.store';
 
 // enum SegmentEnum {
 //   Artist = "artist",
@@ -58,6 +59,7 @@ function HomePage() {
   const [searchList, setSearchList] = useState<Track[]>([]);
 
   const { setLikedTrackIdList } = useLikedSongStore();
+  const { setNextSongList } = useNextSongListStore();
 
   const initData = async () => {
     try {
@@ -99,6 +101,7 @@ function HomePage() {
           const suggestedTracksRes = await getTracksByConditions({
             spotifyIds: tracksResult,
           });
+          setNextSongList(suggestedTracksRes.data as Track[]);
           setSuggestedTracks(suggestedTracksRes.data as Track[]);
           setRecommendedTracks(suggestedTracksRes.data as Track[]);
         }
@@ -139,6 +142,7 @@ function HomePage() {
           trackLists.push(link.track);
         }
       })
+      setNextSongList(trackLists);
       setCurrentPlayListWithTracks(trackLists);
       history.push(`/playlist/${id}`);
     } catch (error) {

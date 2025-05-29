@@ -1,8 +1,9 @@
-import { Album } from '@/entities';
+import { Album, Track } from '@/entities';
 import { PlayListDefault } from '../../assets'
 import { useCurrentAlbumStore } from '@/store/currentAlbum.store';
 import { apiGetAlbumById } from '@/api';
 import { useHistory } from 'react-router';
+import { useNextSongListStore } from '@/store/nextSongList.store';
 
 interface IPlayListCardItemProps {
   data: Album;
@@ -11,11 +12,13 @@ interface IPlayListCardItemProps {
 function AlbumCard({data}: IPlayListCardItemProps) {
   const { setCurrentAlbum } = useCurrentAlbumStore();
   const history = useHistory();
+  const { setNextSongList } = useNextSongListStore();
 
   const handleClick = async () => {
     try {
       const albumRes = await apiGetAlbumById(Number(data?.id));
       setCurrentAlbum(albumRes);
+      setNextSongList(albumRes.tracks as Track[]);
       history.push(`/album/${data?.id}`)
     } catch (error) {
       console.log("Error fetching album data:", error);

@@ -3,6 +3,7 @@ import { IonIcon, IonRange } from '@ionic/react'; // Import IonRange
 import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, shuffle } from 'ionicons/icons';
 import { useSongModalStore } from '@/store/song.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
+import { useNextSongListStore } from '@/store/nextSongList.store';
 
 interface IAudioPlayerProps {
   audioUrl?: string;
@@ -15,8 +16,9 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  const { recommendedTracks, setRecommendedTracks } = useRecommendationSystemStore();
+  const { recommendedTracks } = useRecommendationSystemStore();
   const { setCurrentSong, currentTrackId, currentSong, setCurrentTrackId } = useSongModalStore();
+  const { nextSongList, setNextSongList } = useNextSongListStore();
 
   const audioRef = useRef(audio);
 
@@ -33,19 +35,29 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
     };
 
     const handleEnded = () => {
+      console.log('hihii');
+      
       setCurrentTime(0);
-      const currentIndex = recommendedTracks.findIndex(track => track.id === currentSong.id);
+      console.log('nextSongList', nextSongList);
+      
+      let currentList = [...nextSongList];
+      const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
+      console.log('currentIndex', currentIndex);
+      
       let nextIndex = currentIndex + 1;
       
-      if (nextIndex >= recommendedTracks.length) {
+      if (nextIndex >= currentList.length) {
         nextIndex = 0;
       }
-      console.log('heheh1212');
+      // console.log('heheh1212');
       
-      recommendedTracks[nextIndex]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[nextIndex]));
-      setCurrentSong(recommendedTracks[nextIndex]);
-      setCurrentTrackId(recommendedTracks[nextIndex]?.id);
+      currentList[nextIndex]?.id &&  localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
+      setCurrentSong(currentList[nextIndex]);
+      // setCurrentTrackId(currentList[nextIndex]?.id);
       setIsPlaying(true); // auto play
+      audioRef.current.src = currentList[nextIndex]?.previewAudioUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
+      audioRef.current.load();
+      audioRef.current.play();
     };
 
     currentAudio.addEventListener('loadeddata', setAudioData);
@@ -57,7 +69,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
       currentAudio.removeEventListener('timeupdate', setAudioTime);
       currentAudio.removeEventListener('ended', handleEnded);
     };
-  }, []); 
+  }, [nextSongList[0]?.id, currentSong?.id]); 
 
   const togglePlay = () => {
     if (!isPlaying) {
@@ -97,19 +109,23 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
     }
   }, [currentTrackId])
   const changeSong = (number: number) => {
-    const currentIndex = recommendedTracks.findIndex(track => track.id === currentSong.id);
+    let currentList = [...nextSongList, ...recommendedTracks];
+    const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
     let index = currentIndex + number;
 
     if (index < 0) {
-      index = recommendedTracks.length - 1;
+      index = currentList.length - 1;
     }
 
-    recommendedTracks[index]?.id && localStorage.setItem('currentSong', JSON.stringify(recommendedTracks[index]));
-    setCurrentSong(recommendedTracks[index]);
-    setCurrentTrackId(recommendedTracks[index]?.id);
-    audioRef.current.src = recommendedTracks[index]?.audioUrl || '';
+    currentList[index]?.id && localStorage.setItem('currentSong', JSON.stringify(currentList[index]));
+    setCurrentSong(currentList[index]);
+    setCurrentTrackId(currentList[index]?.id);
+    audioRef.current.src = currentList[index]?.audioUrl || '';
     audioRef.current.load();
     audioRef.current.play();
+    if(number === nextSongList.length) {
+      setNextSongList(recommendedTracks)
+    }
   }
 
   return (

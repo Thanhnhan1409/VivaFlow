@@ -17,6 +17,8 @@ import { useRecentlyTracksStore } from '@/store/recentlyTrack.store'
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store'
 import { Track } from '@/entities'
 import { useAuthStore } from '@/store/auth.store'
+import { useNextSongListStore } from '@/store/nextSongList.store'
+import { useHistory } from 'react-router'
 interface IPlaySongItemModal {
   isPlaying: boolean
   setIsPlaying: (isPlaying: boolean) => void
@@ -32,13 +34,15 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
   const { listenedTracks, recentlyTracks } = useRecentlyTracksStore();
   const { currentSong, currentLyrics, currentTrackId } = useSongModalStore();
-  const { recommendedTracks, setRecommendedTracks } = useRecommendationSystemStore();
+  const { setRecommendedTracks } = useRecommendationSystemStore();
+  const { nextSongList, setNextSongList } = useNextSongListStore();
 
   const [relatedSongs, setRelatedSongs] = React.useState<Track[]>([]);
+  const param = useHistory();
+  const [location, setLocation] = React.useState<string>(param.location.pathname);
 
   const onCloseModal = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
-    // setIsOpenSongModal(!isOpenSongModal);
     document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
     setCurrentSlide(0);
   }
@@ -63,11 +67,12 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
 
   const getRecommendList = async () => {
     try {
-      if(recommendedTracks.length < 0 || listenedTracks === 3) {
+      if((nextSongList.length < 0 || listenedTracks === 3)  && !(location.startsWith('/album') || location.startsWith('/playlist'))) {
         const { result } = await getRecommendationTracks(recentlyTracks);
         const suggestedTracksRes = await getTracksByConditions({
           spotifyIds: result,
         });
+        setNextSongList(suggestedTracksRes.data as Track[]);
         setRecommendedTracks(suggestedTracksRes.data as Track[]);
         setRelatedSongs(suggestedTracksRes.data as Track[]);
       } 
@@ -81,8 +86,8 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   }, [listenedTracks]);
 
   React.useEffect(() => {
-    setRelatedSongs(recommendedTracks);
-  }, [recommendedTracks]);
+    setRelatedSongs(nextSongList);
+  }, [nextSongList]);
 
   const handleChangeSong = async (id: number) => {
     setListenedTracks();
@@ -104,9 +109,12 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
   }
 
   React.useEffect(() => {
-
     handleChangeSong(currentTrackId);
   }, [currentTrackId]);
+
+  React.useEffect(() => {
+    setLocation(param.location.pathname);
+  }, [param.location.pathname]);
 
   return (
     <IonModal id="modalSong" isOpen={true} className="bg-[#D9D9D9]/30 rounded-t-3xl -z-10">

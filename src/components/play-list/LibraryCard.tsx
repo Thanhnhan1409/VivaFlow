@@ -3,6 +3,7 @@ import { RoseAlbum } from '../../assets'
 import { useHistory } from 'react-router';
 import { useCurrentPlayListStore } from '@/store/currentPlayList.store';
 import { Pivot_PlaylistTrackLink, Track } from '@/entities';
+import { useNextSongListStore } from '@/store/nextSongList.store';
 
 interface IProps {
   id: number
@@ -14,6 +15,7 @@ interface IProps {
 function LibraryCard({id, title, subTitle = '', imgUrl}: IProps) {
   const history = useHistory();
   const { setCurrentPlayList, setCurrentPlayListWithTracks } = useCurrentPlayListStore();
+  const { setNextSongList } = useNextSongListStore();
 
   const handleClick = async () => {
     try {
@@ -27,6 +29,7 @@ function LibraryCard({id, title, subTitle = '', imgUrl}: IProps) {
         }
       })
       setCurrentPlayListWithTracks(trackLists);
+      setNextSongList(trackLists);
       history.push(`/playlist/${id}`);
     } catch (error) {
       console.log('Error navigating to playlist:', error);
