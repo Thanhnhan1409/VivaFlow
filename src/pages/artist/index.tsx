@@ -1,13 +1,15 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { useEffect, useRef, useState } from 'react'
 import { RoseAlbum } from '../../assets'
-import { chevronBackOutline } from 'ionicons/icons'
+import { chevronBackOutline, pauseCircle, playCircle } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import { useHistory, useParams } from 'react-router'
 import { Artist } from '@/entities'
 import { getTracksOfArtist, toggleFollowArtist } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
 import { useCurrentArtistStore } from '@/store/currentArtist.store'
+import { useSongModalStore } from '@/store/song.store'
+import { usePlaySongStore } from '@/store/playSong.store'
 
 function ArtistPage() {
   const history = useHistory();
@@ -15,12 +17,30 @@ function ArtistPage() {
   const [artist, setArtist] = useState<Artist>();
 
   const { currentArtist } = useCurrentArtistStore();
+  const { setCurrentSong, setCurrentTrackId } = useSongModalStore()
+  const { isPlay, setIsPlay } = usePlaySongStore();
   const {artists: followedArtists, setArtists: setFollowedArtists} = useFollowedArtistStore();
+  const [isChoose, setIsChoose] = useState(false);
 
   const goBack = () => {
     history.goBack();
   }
 
+  const handlePlayOrPause = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsChoose(true);
+    if ( artist?.tracks && artist.tracks.length > 0) {
+      if(!isChoose) {
+        localStorage.setItem('currentSong', JSON.stringify(artist.tracks[0]));
+        setCurrentSong(artist.tracks[0]);
+        setCurrentTrackId(artist.tracks[0].id || -1);
+        setIsPlay(true);
+      } else {
+        setIsPlay(!isPlay);
+      }
+    }
+  }
 
   const handleFollow = async () => {
     try {
@@ -39,11 +59,9 @@ function ArtistPage() {
     }
   }
 
-
   useEffect(() => {
     setArtist(currentArtist);
   }, [currentArtist.id]);
-
 
   return (
     <div className="bg-playlist-image h-full pb-[90px] text-white overflow-y-auto">
@@ -56,7 +74,7 @@ function ArtistPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 z-100 p-6 flex flex-col gap-4 w-full">
           <div className="text-2xl bold">{artist?.name}</div>
-          <IonLabel>11M Likes</IonLabel>
+          <IonLabel>{(Math.random() * 10).toFixed(2)} M Likes</IonLabel>
           <div className="flex items-center gap-4 ion-justify-content-evenly">
             <IonButton
               shape="round"
@@ -69,9 +87,22 @@ function ArtistPage() {
         </div>
       </div>
       <div className="px-[20px] pt-6">
+        <div className="w-full flex items-center justify-between mb-4">
+          <div className="flex items-center gap-4" onMouseDown={handlePlayOrPause}>
+          {isPlay && isChoose ? (
+            <IonIcon icon={pauseCircle} className="text-4xl cursor-pointer text-white" />
+            ) : (
+              <IonIcon icon={playCircle} className="text-4xl cursor-pointer text-white" />
+            )}
+            <IonLabel className="text-lg">Play</IonLabel>
+          </div>
+        </div>
         <IonLabel>Songs</IonLabel>
         <div className="flex flex-col">
           {
+            artist?.tracks?.length === 0 ? (
+              <div className="text-center text-gray-500">No songs found</div>
+            ) :
             artist?.tracks?.map((song) => (
               <CardSongItem key={song.id} song={song}/>
             ))

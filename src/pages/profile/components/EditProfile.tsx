@@ -2,9 +2,8 @@ import { IonAvatar, IonButton, IonContent, IonInput, IonModal } from '@ionic/rea
 import { forwardRef, useRef, useState } from 'react'
 import { User } from '../../../entities';
 import './EditProfile.scss'
-import { RoseAlbum } from '@/assets';
+import { UserDefault } from '@/assets';
 import { updateProfile } from '@/api';
-import { UpdateUserDto } from '@/api/req.dto';
 import { uploadToCloudinary } from '@/utils/upload';
 import { useLoadingCommonStore } from '@/store/loading.store';
 import { useAuthStore } from '@/store/auth.store';
@@ -16,37 +15,37 @@ interface IProps {
 
 const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) => {
   const [updateUser, setUpdateUser] = useState<User>(user);
-  const [avatarImageUrl, setAvatarImageUrl] = useState<string>(user.avatarImageUrl || ''); 
+  const [avatarImageUrl, setAvatarImageUrl] = useState<File | undefined>(); 
   const fileInput = useRef(null);
+
   const { persistAuth } = useAuthStore()
+  const { setIsLoading } = useLoadingCommonStore()
 
   const confirm = async () => {
     try {
-      const res = await updateProfile({...updateUser, avatarImageUrl: avatarImageUrl});
+      setIsLoading(true);
+      let imageRes;
+      if(avatarImageUrl) {
+        imageRes = await uploadToCloudinary(avatarImageUrl);
+      }
+      const res = await updateProfile({...updateUser, avatarImageUrl: imageRes?.url});
       console.log(res);
       persistAuth();
       (ref as any)?.current?.dismiss();
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLoading(false);
+      setAvatarImageUrl(undefined);
     }
   };
 
   const onWillDismiss = () => {
     (ref as any)?.current?.dismiss();
-    setAvatarImageUrl('');
+    setAvatarImageUrl(undefined);
   };
-  const { setIsLoading } = useLoadingCommonStore()
   const onSelectFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsLoading(true);
-    try {
-      const res = await uploadToCloudinary(e.target.files?.[0]);
-      console.log('res', res);
-      setAvatarImageUrl((res as { url: string })?.url || '');      
-    } catch (error) {
-      console.log('Error uploading file:', error);
-    } finally {
-      setIsLoading(false);
-    }
+    setAvatarImageUrl(e.target.files?.[0]);      
   }
   return (
     <IonModal ref={ref} trigger="edit-profile" onWillDismiss={onWillDismiss}>
@@ -54,7 +53,14 @@ const EditProfileModal = forwardRef<HTMLIonModalElement, IProps>(({user}, ref) =
         <div className="bg-image w-full h-full pt-30">
           <div className="flex items-center gap-4 flex-col">
             <IonAvatar className="w-[120px] h-[120px] mx-auto">
-              <img src={avatarImageUrl || RoseAlbum} alt="user" className="w-[120px] h-[120px] object-cover" />
+              <img
+                src={
+                  avatarImageUrl ? URL.createObjectURL(avatarImageUrl) 
+                  : user?.avatarImageUrl || UserDefault
+                }
+                alt="user"
+                className="w-[120px] h-[120px] object-cover"
+              />
             </IonAvatar>
             <input
               ref={fileInput}

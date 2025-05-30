@@ -1,6 +1,6 @@
-import { IonIcon, IonModal, IonRadio, IonText } from '@ionic/react'
+import { IonIcon, IonLabel, IonModal, IonRadio, IonText } from '@ionic/react'
 import { PlayListDefault } from '../../assets'  
-import { add, chevronBackOutline, playCircle } from 'ionicons/icons'
+import { add, chevronBackOutline, pauseCircle, playCircle } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import './style.scss'
 import { useHistory, useParams } from 'react-router'
@@ -13,13 +13,17 @@ import { debounce } from 'lodash'
 import ResultList from '@/components/song/ResultList'
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store'
 import { useCurrentPlayListStore } from '@/store/currentPlayList.store'
+import { usePlaySongStore } from '@/store/playSong.store'
+import { useSongModalStore } from '@/store/song.store'
 
 function PlayListPage() {
   const history = useHistory();
-  const location = useLocation();
 
   const { currentPlayListWithTracks, currentPlayList } = useCurrentPlayListStore();
   const { recommendedTracks } = useRecommendationSystemStore();
+  const { isPlay, setIsPlay } = usePlaySongStore();
+  const { setCurrentSong, setCurrentTrackId } = useSongModalStore()
+
 
   const [pagination, setPagination] = useState({
     pageNumber: 1,
@@ -32,11 +36,10 @@ function PlayListPage() {
   const [searchText, setSearchText] = useState<string>('');
   const searchRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isChoose, setIsChoose] = React.useState(false);
 
   const [searchList, setSearchList] = useState<Track[]>([]);
 
-  const params = new URLSearchParams(location.search);
-  const type = params.get('type');
   const goBack = () => {
     history.goBack();
   }
@@ -95,6 +98,25 @@ function PlayListPage() {
     setIsOpen(true);
   }
 
+  
+  const handlePlayOrPause = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsChoose(true);
+    if (playlistTracks?.length > 0) {
+      if(!isChoose) {
+        localStorage.setItem('currentSong', JSON.stringify(playlistTracks[0]));
+        setCurrentSong(playlistTracks[0]);
+        setCurrentTrackId(playlistTracks[0].id || -1);
+        // setIsPlaying(true);
+        setIsPlay(true);
+      } else {
+        setIsPlay(!isPlay);
+        // setIsPlaying(!isPlaying);
+      }
+    }
+  }
+
   useEffect(() => {
     setPlaylistTracks(currentPlayListWithTracks)
   }, [currentPlayListWithTracks]);
@@ -144,7 +166,14 @@ function PlayListPage() {
           </div>
           <div className="w-full flex items-center justify-between mt-4">
             <div className="flex items-center gap-4">
-              <IonIcon icon={playCircle} color="primary" className="text-4xl" />
+              <div className="flex items-center gap-4" onMouseDown={handlePlayOrPause}>
+              {isPlay && isChoose ? (
+                <IonIcon icon={pauseCircle} className="text-4xl cursor-pointer text-white" />
+                ) : (
+                  <IonIcon icon={playCircle} className="text-4xl cursor-pointer text-white" />
+                )}
+                <IonLabel className="text-lg">Play</IonLabel>
+              </div>
               <div
                 className="flex items-center gap-1 cursor-pointer rounded-3xl bg-[#282828] px-3 py-1 active:bg-[#f5f5f5]"
                 onMouseDown={() => setIsOpen(true)}

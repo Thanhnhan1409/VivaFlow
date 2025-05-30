@@ -51,12 +51,14 @@ function LibraryPage() {
 
   const handleCreate = async () => {
     try {
-      const uploadRes = await uploadToCloudinary(coverImage)
+      let uploadRes
+      coverImage && (uploadRes = await uploadToCloudinary(coverImage))
       await createPlaylist({
         playListName: playlistName,
         description: playlistDescription,
-        coverImageUrl: uploadRes.url || ''
+        coverImageUrl: uploadRes?.url || ''
       });
+      getPlaylistsData();
       modal.current?.dismiss();
     } catch (error) {
       console.log('Error creating playlist:', error);
@@ -68,7 +70,7 @@ function LibraryPage() {
   }, []);
   return (
     <div className="container bg-image h-full overflow-y-auto library-container">
-      <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-10 shadow-xl">
+      <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-16 shadow-xl">
         <div className="flex items-center gap-2">
           <IonAvatar class="w-[36px] h-[36px]">
             <img src={authUser.avatarImageUrl || UserDefault} alt="user" className="object-cover" />
@@ -81,7 +83,7 @@ function LibraryPage() {
           </IonButton>
         </div>
       </div>
-      <div className="mt-[116px]">
+      <div className="mt-[146px]">
         <div className="mt-2">
           <IonLabel className="text-lg font-semibold">Playlists</IonLabel>
           <div className="flex flex-col gap-3 mt-4">

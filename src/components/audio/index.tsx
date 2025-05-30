@@ -4,23 +4,55 @@ import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, shuffle
 import { useSongModalStore } from '@/store/song.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 import { useNextSongListStore } from '@/store/nextSongList.store';
+import { usePlaySongStore } from '@/store/playSong.store';
 
 interface IAudioPlayerProps {
   audioUrl?: string;
-  isPlaying: boolean;
-  setIsPlaying: (isPlaying: boolean) => void;
 }
 
-const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPlaying}: IAudioPlayerProps) => {
-  const [audio] = useState(new Audio(audioUrl));
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-
+const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps) => {
   const { recommendedTracks } = useRecommendationSystemStore();
   const { setCurrentSong, currentTrackId, currentSong, setCurrentTrackId } = useSongModalStore();
   const { nextSongList, setNextSongList } = useNextSongListStore();
+  const { isPlay, setIsPlay } = usePlaySongStore();
+
+  const [audio] = useState(new Audio(audioUrl));
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(isPlay);
+
+
 
   const audioRef = useRef(audio);
+  
+  const togglePlay = () => {
+    // if (isPlaying) {
+    //   console.log('pause');
+      
+    //   audioRef.current.pause();
+    // } else {
+    //   console.log('play');
+
+    //   audioRef.current.play();
+    // }
+    // // localStorage.setItem('isPlaying', JSON.stringify(!isPlay));
+    // setIsPlaying(!isPlaying);
+    console.log('isPlaying-aduio', isPlaying);
+    
+    setIsPlay(!isPlaying);
+  };
+
+  const handleProgressChange = (e: CustomEvent) => {
+    const newTime = e.detail.value;
+    audioRef.current.currentTime = newTime;
+    setCurrentTime(newTime);
+  };
+
+  const formatTime = (time: number) => {
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  };
 
   useEffect(() => {
     const currentAudio = audioRef.current;
@@ -35,27 +67,21 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
     };
 
     const handleEnded = () => {
-      console.log('hihii');
-      
       setCurrentTime(0);
-      console.log('nextSongList', nextSongList);
-      
       let currentList = [...nextSongList];
       const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
-      console.log('currentIndex', currentIndex);
-      
       let nextIndex = currentIndex + 1;
       
       if (nextIndex >= currentList.length) {
         nextIndex = 0;
       }
-      // console.log('heheh1212');
       
       currentList[nextIndex]?.id &&  localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
       setCurrentSong(currentList[nextIndex]);
-      // setCurrentTrackId(currentList[nextIndex]?.id);
-      setIsPlaying(true); // auto play
-      audioRef.current.src = currentList[nextIndex]?.previewAudioUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
+      setIsPlay(true);
+      setIsPlaying(true);
+      // localStorage.setItem('isPlaying', JSON.stringify(true));
+      audioRef.current.src = currentList[nextIndex]?.fullUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
       audioRef.current.load();
       audioRef.current.play();
     };
@@ -71,39 +97,23 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
     };
   }, [nextSongList[0]?.id, currentSong?.id]); 
 
-  const togglePlay = () => {
-    if (!isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  const handleProgressChange = (e: CustomEvent) => {
-    const newTime = e.detail.value;
-    audioRef.current.currentTime = newTime;
-    setCurrentTime(newTime);
-  };
-
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60);
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-  };
   useEffect(() => {
-    if (!isPlaying) {
-      audioRef.current.pause();
-    } else {
+    console.log('isPlay-aduio-affter', isPlay);
+    setIsPlaying(isPlay);
+    if (isPlay) {
       audioRef.current.play();
+      console.log('pause2');
+    } else {
+      audioRef.current.pause();
+      console.log('play3');
     }
-  }, [isPlaying]);
+  }, [isPlay]);
 
   useEffect(() => {
     if (audioUrl) {
       audioRef.current.src = audioUrl;
       audioRef.current.load();
-      if(isPlaying) {
+      if(isPlay) {
         audioRef.current.play();
       }
     }
@@ -148,7 +158,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl, isPlaying, setIsPla
           max={duration}
           value={currentTime}
           onIonChange={handleProgressChange}
-          debounce={100} // Đợi 100ms trước khi cập nhật giá trị để tránh quá nhiều cập nhật
+          debounce={100}
           style={{ flexGrow: 1 }}
         />
         <div style={{ marginLeft: '10px' }}>{formatTime(duration)}</div>

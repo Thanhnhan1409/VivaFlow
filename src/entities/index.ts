@@ -80,6 +80,7 @@ export type Track = {
     audioId: number | null
     previewAudioUrl: string
     coverImageUrl?: string | null
+    fullUrl:string
 
     isFavourite?: 0 | 1
 
