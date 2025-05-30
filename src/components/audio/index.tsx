@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IonIcon, IonRange } from '@ionic/react'; // Import IonRange
-import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, shuffle } from 'ionicons/icons';
+import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, repeatOutline, shuffle } from 'ionicons/icons';
 import { useSongModalStore } from '@/store/song.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 import { useNextSongListStore } from '@/store/nextSongList.store';
@@ -17,10 +17,10 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
   const { isPlay, setIsPlay } = usePlaySongStore();
 
   const [audio] = useState(new Audio(audioUrl));
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(isPlay);
-
+  const [currentTime, setCurrentTime] = useState<number>(0);
+  const [duration, setDuration] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(isPlay);
+  const [isRepeat, setIsRepeat] = useState<boolean>(false);
 
 
   const audioRef = useRef(audio);
@@ -68,20 +68,22 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
 
     const handleEnded = () => {
       setCurrentTime(0);
-      let currentList = [...nextSongList];
-      const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
-      let nextIndex = currentIndex + 1;
-      
-      if (nextIndex >= currentList.length) {
-        nextIndex = 0;
+      if (!isRepeat) {
+        let currentList = [...nextSongList];
+        const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
+        let nextIndex = currentIndex + 1;
+        
+        if (nextIndex >= currentList.length) {
+          nextIndex = 0;
+        }
+        
+        currentList[nextIndex]?.id &&  localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
+        setCurrentSong(currentList[nextIndex]);
+        setIsPlay(true);
+        setIsPlaying(true);
+        // localStorage.setItem('isPlaying', JSON.stringify(true));
+        audioRef.current.src = currentList[nextIndex]?.fullUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
       }
-      
-      currentList[nextIndex]?.id &&  localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
-      setCurrentSong(currentList[nextIndex]);
-      setIsPlay(true);
-      setIsPlaying(true);
-      // localStorage.setItem('isPlaying', JSON.stringify(true));
-      audioRef.current.src = currentList[nextIndex]?.fullUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
       audioRef.current.load();
       audioRef.current.play();
     };
@@ -140,14 +142,20 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
 
   return (
     <div>
-      <div className="flex items-center justify-center gap-8">
-        <IonIcon icon={playSkipBack} className="text-4xl" onClick={() => changeSong(-1)}/>
-        {isPlaying ? (
-          <IonIcon icon={pauseCircle} className="text-4xl" onClick={togglePlay} />
-        ) : (
-          <IonIcon icon={playCircle} className="text-4xl" onClick={togglePlay} />
-        )}
-        <IonIcon icon={playSkipForward} className="text-4xl" onClick={() => changeSong(1)} />
+      <div className="flex items-center justify-evenly">
+        <div/>
+        <div className="flex items-center justify-center gap-8">
+          <IonIcon icon={playSkipBack} className="text-4xl" onClick={() => changeSong(-1)}/>
+          {isPlaying ? (
+            <IonIcon icon={pauseCircle} className="text-4xl" onClick={togglePlay} />
+          ) : (
+            <IonIcon icon={playCircle} className="text-4xl" onClick={togglePlay} />
+          )}
+          <IonIcon icon={playSkipForward} className="text-4xl" onClick={() => changeSong(1)} />
+        </div>
+        <div className={`flex items-center rounded ${isRepeat && 'bg-[#535151]/70'} p-0.5`} onClick={() => setIsRepeat((prev) => !prev)}> 
+          <IonIcon icon={repeatOutline} className="text-[1.5rem]" />
+        </div>
       </div>
 
       {/* Progress Bar */}

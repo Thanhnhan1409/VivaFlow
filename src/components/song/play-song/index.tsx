@@ -5,7 +5,8 @@ import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
   heartOutline,
-  heartSharp
+  heartSharp,
+  repeatOutline
 } from 'ionicons/icons'
 import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
