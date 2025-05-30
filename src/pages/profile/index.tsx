@@ -1,7 +1,7 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { chevronBackOutline, createOutline } from 'ionicons/icons'
-import { RoseAlbum } from '../../assets'
-import { Pivot_UserFavouriteTrack, Track } from '../../entities'
+import { UserDefault } from '../../assets'
+import { Pivot_UserFavouriteTrack } from '../../entities'
 import CardSongItem from '../../components/song/card-song'
 import EditProfileModal from './components/EditProfile'
 import { useEffect, useRef, useState } from 'react'
@@ -46,7 +46,7 @@ function UserProfile() {
           </IonButton> 
         </div>
         <EditProfileModal ref={modalRef} user={authUser} />
-        <IonImg src={authUser?.avatarImageUrl || RoseAlbum} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-5rem]"/>
+        <IonImg src={authUser?.avatarImageUrl || UserDefault} alt="artist"  className="ml-[-2rem] mr-[-1.5rem] mt-[-5rem] object-cover"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 z-100 p-6 flex flex-col gap-4 w-full">
           <div className="text-2xl bold">{authUser?.username || authUser?.fullname}</div>

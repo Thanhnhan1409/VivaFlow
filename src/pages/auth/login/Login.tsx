@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react';
 import './Login.scss';
 import { IonAlert, IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
 // import CustomIonInput from '../../../components/custom-input';
-import { mainColor } from '../../../themes/constants';
-import CustomDivider from '../../../components/custom-divider';
+import { mainColor } from '@/themes/constants';
 import { useHistory } from 'react-router';
-import { logoGoogle } from 'ionicons/icons';
-import { LogoIcon } from '../../../assets';
+import { LogoIcon } from '@/assets';
 import { apiLogin } from '@/api';
 import { LoginDto } from '@/api/req.dto';
 import { validateEmail } from '@/utils';
@@ -94,7 +92,7 @@ function Login() {
               errorText="Password must not be empty"
               labelPlacement="floating"
               onIonInput={(event) => handleInputBlur(event, 'password')}
-              className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input`}
+              className={`${isValidPass && 'ion-valid'} ${isValidPass === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input border-b-white`}
             />
           </div>
           <div className="flex flex-col gap-3 justify-center">

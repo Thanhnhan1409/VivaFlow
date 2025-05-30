@@ -7,17 +7,22 @@ import PlaySongItemModal from '../play-song';
 import { Track } from '@/entities';
 import { dislikeTrack, likeTrack } from '@/api';
 import { useLikedSongStore } from '@/store/likedSong.store';
+import { usePlaySongStore } from '@/store/playSong.store';
 
 function DisplaySong() {
-  const [isPlaying, setIsPlaying] = React.useState(false);
   const { currentSong, setIsOpenSongModal, currentTrackId, setCurrentTrackId } = useSongModalStore();
-  const [song, setCurrentSong] = React.useState<Track>();
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
+  const { isPlay, setIsPlay } = usePlaySongStore();
+
+  const [isPlaying, setIsPlaying] = React.useState(isPlay); 
+  const [song, setCurrentSong] = React.useState<Track>();
 
   const handlePlayPause = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setIsPlaying(!isPlaying);
+    setIsPlay(!isPlaying);
+    // localStorage.setItem('isPlaying', JSON.stringify(!isPlaying));
   };
 
   const handleHeartClick = async (e: React.MouseEvent) => {
@@ -50,12 +55,21 @@ function DisplaySong() {
     const localSong = localStorage.getItem('currentSong');
     if (localSong) {
       console.log('2');
-
       const songData = JSON.parse(localSong);
       setCurrentSong(songData);
       setCurrentTrackId(songData.id);
     }
   }, [currentTrackId])
+
+  // useEffect(() => {
+  //   setIsPlaying(localStorage.getItem('isPlaying') === 'true' || false);
+  // }, [localStorage.getItem('isPlaying')]);
+
+  useEffect(() => {
+    console.log('isPlay-display', isPlay);
+    
+    setIsPlaying(isPlay);
+  }, [isPlay]);
 
   return (
     <div
@@ -95,7 +109,7 @@ function DisplaySong() {
           )}
         </div>
       </div>
-      <PlaySongItemModal isPlaying={isPlaying} setIsPlaying={setIsPlaying} />
+      <PlaySongItemModal />
     </div>
   );
 }

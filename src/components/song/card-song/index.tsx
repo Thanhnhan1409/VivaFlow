@@ -109,7 +109,6 @@ function CardSongItem({song, playlistId}: ICardSongItemProps) {
     // }
     // setRecentlyTracks(song?.spotifyTrackId || '');
     // setListenedTracks();
-    console.log('song', song);
     if(isOpen) return; 
     song?.id && localStorage.setItem('currentSong', JSON.stringify(song));
     setCurrentSong(song);

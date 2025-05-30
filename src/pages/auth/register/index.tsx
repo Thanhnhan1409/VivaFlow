@@ -95,7 +95,7 @@ function Register() {
     setValid(prev => ({ ...prev, [field]: isValid }));
   };
   return (
-    <IonContent className=" login-container">
+    <IonContent className="login-container">
       <div className="container login-container overflow-y-auto">
       <div className="overlay"></div>
         <div className="flex flex-col items-center gap-2 mb-10 mt-34 relative z-900">

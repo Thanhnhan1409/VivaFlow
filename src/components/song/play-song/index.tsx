@@ -5,7 +5,8 @@ import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
   heartOutline,
-  heartSharp
+  heartSharp,
+  repeatOutline
 } from 'ionicons/icons'
 import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -24,7 +25,7 @@ interface IPlaySongItemModal {
   setIsPlaying: (isPlaying: boolean) => void
 }
 
-function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
+function PlaySongItemModal() {
   // const [isScrolled, ] = React.useState<boolean>(false);
   const [currentSlide, setCurrentSlide] = React.useState<number>(0);
 
@@ -120,7 +121,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
     <IonModal id="modalSong" isOpen={true} className="bg-[#D9D9D9]/30 rounded-t-3xl -z-10">
       <IonContent>
         <div
-          className="play-song-header flex justify-between mb-4 z-10 pt-12 w-full fixed top-0 left-0 right-0 px-4 pb-3 transition-all duration-300 text-white"
+          className="play-song-header flex justify-between mb-4 z-10 pt-16 w-full fixed top-0 left-0 right-0 px-4 pb-3 transition-all duration-300 text-white"
         >
           <IonIcon
             className="text-lg cursor-pointer"
@@ -143,7 +144,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
         >
           <SwiperSlide className="overflow-hidden">
             <div className="container overflow-hidden bg-image h-[100vh] flex flex-col gap-6 p-4">
-              <div className="w-full flex justify-center pt-25">
+              <div className="w-full flex justify-center pt-31">
                 <img className="w-full rounded-lg object-cover" src={currentSong?.coverImageUrl || SongDefault} alt="song" />
               </div>
               <div className="w-full flex items-center justify-between">
@@ -159,16 +160,16 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
               </div>
               <div className="relative z-100 w-full h-[30px]">
                 <AudioPlayer
-                  audioUrl={currentSong?.previewAudioUrl}
-                  isPlaying={isPlaying}
-                  setIsPlaying={setIsPlaying}
+                  audioUrl={currentSong?.fullUrl || currentSong?.previewAudioUrl}
+                  // isPlaying={isPlaying}
+                  // setIsPlaying={setIsPlaying}
                 />
                 {/* <audio className="relative z-100 w-full h-[30px]" src={currentSong?.previewAudioUrl} /> */}
               </div>
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="h-[100vh] bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs">
+            <div className="h-[100vh] bg-image flex flex-col gap-1 w-full bg-image h-full px-4 py-25 related-songs mt-6">
             {
               relatedSongs.map((track) => (
                 <CardSongItem key={track.id} song={track} />
@@ -177,7 +178,7 @@ function PlaySongItemModal({isPlaying, setIsPlaying}: IPlaySongItemModal) {
             </div>
           </SwiperSlide>
           <SwiperSlide>
-            <div className="bg-image h-[100vh] w-full py-25 px-4 overflow-y-auto">
+            <div className="bg-image h-[100vh] w-full py-25 px-4 overflow-y-auto mt-6">
               {currentLyrics?.content.split('\n').map((line, index) => (
                 <div key={index} className="text-white text-lg font-bold pb-4 text-start">
                   {line}
