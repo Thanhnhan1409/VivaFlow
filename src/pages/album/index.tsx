@@ -65,10 +65,13 @@ function AlbumPage() {
             />
           </div>
           <div className="mt-2">
-            <div>
-              <IonText className="text-xl font-bold">
+            <div className="flex flex-col gap-2">
+              <IonText className="text-2xl font-bold">
                 {data?.title}
               </IonText>
+              <div>
+                <IonLabel className="text-gray-300">{data?.artist?.name}</IonLabel>
+              </div>
             </div>
           </div>
           <div className="w-full flex items-center justify-between mt-4">

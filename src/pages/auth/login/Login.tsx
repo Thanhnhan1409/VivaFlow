@@ -34,7 +34,6 @@ function Login() {
       setIsLoading(true);
       if (!isValidEmail || !isValidPass) return;
       const res = await apiLogin(loginData);
-      console.log('res', res);
       setToken(res.accessToken);
       if(res.firstLogin) {
         history.push('/pick-artists');

@@ -66,8 +66,6 @@ function DisplaySong() {
   // }, [localStorage.getItem('isPlaying')]);
 
   useEffect(() => {
-    console.log('isPlay-display', isPlay);
-    
     setIsPlaying(isPlay);
   }, [isPlay]);
 

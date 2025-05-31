@@ -1,12 +1,14 @@
-import { Artist } from "@/entities";
+import { Album, Artist } from "@/entities";
 import { create } from "zustand";
 
 interface ICurrentArtistState {
   currentArtist: Artist;
+  currentAlbumsWithArtist: Album[];
+  setCurrentAlbumsWithArtist: (albums: Album[]) => void;
   setCurrentArtist: (currentArtist: Artist) => void;
 }
 
-const initialICurrentArtistStateState: Pick<ICurrentArtistState, "currentArtist"> = {
+const initialICurrentArtistStateState: Pick<ICurrentArtistState, "currentArtist" | "currentAlbumsWithArtist"> = {
   currentArtist: {
     id: 0,
     spotifyArtistId: null,
@@ -18,9 +20,11 @@ const initialICurrentArtistStateState: Pick<ICurrentArtistState, "currentArtist"
     updatedAt: null,
     temp_popularity: 0
   },
+  currentAlbumsWithArtist: [],
 };
 
 export const useCurrentArtistStore = create<ICurrentArtistState>((set) => ({
   ...initialICurrentArtistStateState,
-  setCurrentArtist: (currentArtist) => set(() => ({ currentArtist}))
+  setCurrentArtist: (currentArtist) => set(() => ({ currentArtist})),
+  setCurrentAlbumsWithArtist: (currentAlbumsWithArtist) => set(() => ({ currentAlbumsWithArtist })),
 }));

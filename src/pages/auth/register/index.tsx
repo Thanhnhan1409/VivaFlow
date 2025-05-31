@@ -53,7 +53,6 @@ function Register() {
       }
       await apiRegister(formData);
       const res = await apiLogin(formData);
-      console.log('res', res);
       setToken(res.accessToken);
       history.push('/pick-artists');
     } catch (error) {

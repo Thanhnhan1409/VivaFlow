@@ -40,7 +40,6 @@ function PickArtistsPage() {
 
   const handlePickDone = async () => {
     try {
-      console.log('pickedArtists', pickedArtists);
       await toggleFollowArtist(pickedArtists);
       history.push('/home');
     } catch (error) {
@@ -66,7 +65,7 @@ function PickArtistsPage() {
         }
       </div>
       {
-        pickedArtists.length && (<div className="fixed bottom-0 w-full text-center left-0 bg-[#000]/20 h-[120px] bg-opacity-60 pt-4">
+        (pickedArtists.length > 0) && (<div className="fixed bottom-0 w-full text-center left-0 bg-[#000]/20 h-[120px] bg-opacity-60 pt-4">
           <IonButton shape="round" onMouseDown={handlePickDone}>Done</IonButton>
         </div>)
       }

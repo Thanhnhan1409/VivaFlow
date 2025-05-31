@@ -57,6 +57,7 @@ function HomePage() {
   const [suggestedArtists, setSuggestedArtists] = useState<Artist[]>(recommendedArtists);
   const [suggestedTracks, setSuggestedTracks] = useState<Track[]>(recommendedTracks);
   const [searchList, setSearchList] = useState<Track[]>([]);
+  const [recentlyTrackList, setRecentlyTrackList] = useState<Track[]>([]);
 
   const { setLikedTrackIdList } = useLikedSongStore();
   const { setNextSongList } = useNextSongListStore();
@@ -77,7 +78,7 @@ function HomePage() {
           getFavoriteTracks()
         ]);
         setArtists(followedArtistRes);
-
+        setRecentlyTrackList(recentPlayTracksRes);
         if(!(recommendedArtists.length > 0 || recommendedTracks.length > 0)) {
           const likedTrackIds = likedTracksRes.map((item) => item.track?.id || -1);
           setLikedTrackIdList(likedTrackIds);
@@ -97,7 +98,7 @@ function HomePage() {
             const {tracks: firstList} = await getTracksOfArtist(followedArtistId);
             recentlyTrackIds = firstList?.map((track) => track.spotifyTrackId) || [];
           }
-          const { result: tracksResult } = await getRecommendationTracks(recentlyTrackIds);
+          const { result: tracksResult } = await getRecommendationTracks(recentlyTrackIds.slice(0, 5));
           const suggestedTracksRes = await getTracksByConditions({
             spotifyIds: tracksResult,
           });
@@ -115,10 +116,10 @@ function HomePage() {
       setIsLoading(false);
     }
   }
-  const getTracksData = async (reset = false) => {
+  const getTracksData = async () => {
     try {
       // const currentPage = reset ? 1 : pagination.pageNumber
-      const trackRes = await getAllTracks(searchText, pagination.pageNumber, pagination.pageSize);
+      const trackRes = await getAllTracks(searchText, pagination.pageNumber, 30);
       setSearchList(trackRes?.data as Track[])
       if(!focused) {
         setTrackList(trackRes?.data as Track[])
@@ -190,7 +191,7 @@ function HomePage() {
   }, []);
   useEffect(() => {
     if(searchType === 'name') {
-      getTracksData(true);
+      getTracksData();
     } else {
       getTracksByLyrics();
     }
@@ -243,6 +244,7 @@ function HomePage() {
       {/* List result search */}
       <ResultList isShow={focused} resultList={searchList} handleClick={() => setFocused(false)} />
       {signedIn() && 
+      <>
         <div className="flex flex-col gap-2 items-start my-4 mt-18">
           <IonLabel className="text-lg font-semibold my-2">Just for You</IonLabel>
           <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
@@ -253,6 +255,17 @@ function HomePage() {
             }
           </div>
         </div>
+        { recentlyTrackList.length > 0 && <div className="flex flex-col gap-2 items-start my-4">
+          <IonLabel className="text-lg font-semibold my-2">Recently Played</IonLabel>
+          <div className="flex items-start overflow-x-auto gap-2 w-full flex-nowrap pt-4">
+            {
+              recentlyTrackList.map((track) => (
+                <RecommendationCard key={track.id} track={track} />
+              ))
+            }
+          </div>
+        </div>}
+      </>
       }
       <div className={`${!signedIn() && 'mt-18'}`}>
         <IonSegment scrollable={true} value="Tracks">

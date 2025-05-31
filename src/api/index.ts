@@ -155,6 +155,10 @@ export async function apiGetPopularAlbums() {
     return $get<Album[]>(`/album/popular`).then((resp) => resp.data)
 }
 
+export async function getAllAlbumsWithArtist(id: number) {
+    return $get<Album[]>(`/album/with-artist/${id}`).then((resp) => resp.data)
+}
+
 export async function apiGetPopularTracks() {
     return $get<Track[]>(`/track/popular`).then((resp) => resp.data)
 }
