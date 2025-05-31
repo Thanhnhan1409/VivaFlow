@@ -37,8 +37,6 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
     // }
     // // localStorage.setItem('isPlaying', JSON.stringify(!isPlay));
     // setIsPlaying(!isPlaying);
-    console.log('isPlaying-aduio', isPlaying);
-    
     setIsPlay(!isPlaying);
   };
 
@@ -100,14 +98,11 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
   }, [nextSongList[0]?.id, currentSong?.id]); 
 
   useEffect(() => {
-    console.log('isPlay-aduio-affter', isPlay);
     setIsPlaying(isPlay);
     if (isPlay) {
       audioRef.current.play();
-      console.log('pause2');
     } else {
       audioRef.current.pause();
-      console.log('play3');
     }
   }, [isPlay]);
 

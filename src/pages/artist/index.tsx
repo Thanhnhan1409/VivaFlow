@@ -1,22 +1,22 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
-import { useEffect, useRef, useState } from 'react'
-import { RoseAlbum } from '../../assets'
+import { useEffect, useState } from 'react'
 import { chevronBackOutline, pauseCircle, playCircle } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import { useHistory, useParams } from 'react-router'
 import { Artist } from '@/entities'
-import { getTracksOfArtist, toggleFollowArtist } from '@/api'
+import { toggleFollowArtist } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
 import { useCurrentArtistStore } from '@/store/currentArtist.store'
 import { useSongModalStore } from '@/store/song.store'
 import { usePlaySongStore } from '@/store/playSong.store'
+import AlbumCard from '@/components/play-list/AlbumCard'
 
 function ArtistPage() {
   const history = useHistory();
   const { id } = useParams<{ id: string }>();
   const [artist, setArtist] = useState<Artist>();
 
-  const { currentArtist } = useCurrentArtistStore();
+  const { currentArtist, currentAlbumsWithArtist } = useCurrentArtistStore();
   const { setCurrentSong, setCurrentTrackId } = useSongModalStore()
   const { isPlay, setIsPlay } = usePlaySongStore();
   const {artists: followedArtists, setArtists: setFollowedArtists} = useFollowedArtistStore();
@@ -87,17 +87,24 @@ function ArtistPage() {
         </div>
       </div>
       <div className="px-[20px] pt-6">
-        <div className="w-full flex items-center justify-between mb-4">
+        <div className="text-lg font-semibold my-2">Albums</div>
+        <div className={`flex gap-4 items-start overflow-x-auto w-full flex-nowrap pt-2 mb-2`}>
+          {
+            currentAlbumsWithArtist?.map((album) => (
+              <AlbumCard key={album.id} data={album}/>
+            ))
+          }
+        </div>
+        <div className="flex items-center justify-between my-2 w-full">
+          <IonLabel className="text-lg font-semibold">Songs</IonLabel>
           <div className="flex items-center gap-4" onMouseDown={handlePlayOrPause}>
           {isPlay && isChoose ? (
             <IonIcon icon={pauseCircle} className="text-4xl cursor-pointer text-white" />
             ) : (
               <IonIcon icon={playCircle} className="text-4xl cursor-pointer text-white" />
             )}
-            <IonLabel className="text-lg">Play</IonLabel>
           </div>
         </div>
-        <IonLabel>Songs</IonLabel>
         <div className="flex flex-col">
           {
             artist?.tracks?.length === 0 ? (

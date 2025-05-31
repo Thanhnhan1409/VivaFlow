@@ -5,8 +5,7 @@ import { IonContent, IonIcon, IonModal } from '@ionic/react'
 import {
   chevronBackOutline,
   heartOutline,
-  heartSharp,
-  repeatOutline
+  heartSharp
 } from 'ionicons/icons'
 import CardSongItem from '../card-song'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -20,10 +19,6 @@ import { Track } from '@/entities'
 import { useAuthStore } from '@/store/auth.store'
 import { useNextSongListStore } from '@/store/nextSongList.store'
 import { useHistory } from 'react-router'
-interface IPlaySongItemModal {
-  isPlaying: boolean
-  setIsPlaying: (isPlaying: boolean) => void
-}
 
 function PlaySongItemModal() {
   // const [isScrolled, ] = React.useState<boolean>(false);
@@ -35,7 +30,7 @@ function PlaySongItemModal() {
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
   const { listenedTracks, recentlyTracks } = useRecentlyTracksStore();
   const { currentSong, currentLyrics, currentTrackId } = useSongModalStore();
-  const { setRecommendedTracks } = useRecommendationSystemStore();
+  const { setRecommendedTracks, recommendedTracks } = useRecommendationSystemStore();
   const { nextSongList, setNextSongList } = useNextSongListStore();
 
   const [relatedSongs, setRelatedSongs] = React.useState<Track[]>([]);
@@ -68,15 +63,17 @@ function PlaySongItemModal() {
 
   const getRecommendList = async () => {
     try {
-      if((nextSongList.length < 0 || listenedTracks === 3)  && !(location.startsWith('/album') || location.startsWith('/playlist'))) {
-        const { result } = await getRecommendationTracks(recentlyTracks);
+      if (location.startsWith('/album') || location.startsWith('/playlist') || location.startsWith('/artist')) return;
+      setRelatedSongs(recommendedTracks);
+      if((nextSongList.length < 0 || listenedTracks === 5)) {
+        const { result } = await getRecommendationTracks(recentlyTracks.slice(0,5));
         const suggestedTracksRes = await getTracksByConditions({
           spotifyIds: result,
         });
         setNextSongList(suggestedTracksRes.data as Track[]);
         setRecommendedTracks(suggestedTracksRes.data as Track[]);
         setRelatedSongs(suggestedTracksRes.data as Track[]);
-      } 
+      }
     } catch (error) {
       console.log('Error fetching recommended tracks:', error);
     }
@@ -179,7 +176,8 @@ function PlaySongItemModal() {
           </SwiperSlide>
           <SwiperSlide>
             <div className="bg-image h-[100vh] w-full py-25 px-4 overflow-y-auto mt-6">
-              {currentLyrics?.content.split('\n').map((line, index) => (
+              {!currentLyrics? (<p className="text-white text-lg font-bold text-center">No lyrics available</p>)
+              : currentLyrics?.content.split('\n').map((line, index) => (
                 <div key={index} className="text-white text-lg font-bold pb-4 text-start">
                   {line}
                 </div>

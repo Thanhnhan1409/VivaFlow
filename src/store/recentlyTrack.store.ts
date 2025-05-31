@@ -19,7 +19,7 @@ export const useRecentlyTracksStore = create<IRecentlyTracksState>((set) => ({
   setListenedTracks: () =>
     set((state) => {
       const next = state.listenedTracks + 1;
-      return { listenedTracks: next > 4 ? 0 : next };
+      return { listenedTracks: next > 6 ? 0 : next };
     }),
     setRecentlyTracks: (trackId: string) =>
       set((state) => {
