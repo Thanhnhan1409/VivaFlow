@@ -1,13 +1,12 @@
 import { IonIcon, IonLabel, IonModal, IonRadio, IonText } from '@ionic/react'
 import { PlayListDefault } from '../../assets'  
-import { add, chevronBackOutline, pauseCircle, playCircle } from 'ionicons/icons'
+import { add, chevronBackOutline, ellipsisHorizontalOutline, pauseCircle, playCircle } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import './style.scss'
 import { useHistory, useParams } from 'react-router'
 import React, { useEffect, useRef, useState } from 'react'
-import { apiGetAlbumById, getAllTracks, getTracksByConditions, getTracksByPlayListWithForeign, searchTracksByLyrics } from '@/api';
-import { Album, Pivot_PlaylistTrackLink, Playlist, Track } from '@/entities';
-import { useLocation } from 'react-router-dom';
+import { getAllTracks, getTracksByConditions, searchTracksByLyrics } from '@/api';
+import { Playlist, Track } from '@/entities';
 import CustomSearchInput from '@/components/custom-input/CustomSearchInput'
 import { debounce } from 'lodash'
 import ResultList from '@/components/song/ResultList'
@@ -66,7 +65,7 @@ function PlayListPage() {
   //   }
   // }
 
-  const getTracksData = async (reset = false) => {
+  const getTracksData = async () => {
     try {
       const trackRes = await getAllTracks(searchText, pagination.pageNumber, pagination.pageSize);
       const filterList = (trackRes.data as Track[]).filter((track: Track) => {
@@ -128,7 +127,7 @@ function PlayListPage() {
   useEffect(() => {
     if(isOpen) {
         if(searchType === 'name') {
-        getTracksData(true);
+        getTracksData();
       } else {
         getTracksByLyrics();
       }
@@ -146,8 +145,9 @@ function PlayListPage() {
   return (
     <div className="bg-home-image h-full container pb-[100px]">
       <div className="text-white pt-4 h-full overflow-y-auto">
-        <div className="flex items-center bg-header h-[140px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
+        <div className="flex items-center justify-between bg-header h-[140px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
           <IonIcon icon={chevronBackOutline} className="text-xl" onMouseDown={goBack}/>
+          <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" onMouseDown={goBack}/>
         </div>
         <div className="mt-30">
           <div className="w-full p-4 flex justify-center">

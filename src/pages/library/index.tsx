@@ -1,4 +1,4 @@
-import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonImg, IonTextarea } from '@ionic/react'
+import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonImg, IonTextarea, IonItemSliding, IonItemOptions, IonItemOption } from '@ionic/react'
 import { addOutline, closeOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
 import { UserDefault, PlayListDefault } from '@/assets'
 import LibraryCard from '@/components/play-list/LibraryCard'
@@ -6,16 +6,15 @@ import ArtistCard from '@/components/artist/ArtistCard'
 import { useEffect, useRef, useState } from 'react'
 import './styles.scss'
 import { Playlist } from '@/entities'
-import { createPlaylist, getMyPlaylists } from '@/api'
+import { createPlaylist, deletePlayList, getMyPlaylists } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
 import { uploadToCloudinary } from '@/utils/upload'
 import { useAuthStore } from '@/store/auth.store'
-import { useHistory } from 'react-router'
+import { useLoadingCommonStore } from '@/store/loading.store'
 
 function LibraryPage() {
   
   const modal = useRef<HTMLIonModalElement>(null);
-  const input = useRef<HTMLIonInputElement>(null);
 
   const [coverImage, setCoverImage] = useState<string | null>(null)
   const [playlistName, setPlaylistName] = useState("")
@@ -24,7 +23,8 @@ function LibraryPage() {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
 
   const { artists } = useFollowedArtistStore();
-  const { authUser } = useAuthStore()
+  const { authUser } = useAuthStore();
+  const { setIsLoading } = useLoadingCommonStore();
 
   const getPlaylistsData = async () => {
     try {
@@ -39,11 +39,6 @@ function LibraryPage() {
   const openModal = () => {
     modal.current?.present();
   }
-  
-  function confirm() {
-    modal.current?.dismiss(input.current?.value, 'confirm');
-    //creat play list
-  }
 
   const onSelectFile = () => {
     setCoverImage(fileInput.current?.files?.[0] ? URL.createObjectURL(fileInput.current.files[0]) : '');
@@ -51,8 +46,10 @@ function LibraryPage() {
 
   const handleCreate = async () => {
     try {
-      let uploadRes
-      coverImage && (uploadRes = await uploadToCloudinary(coverImage))
+      setIsLoading(true);
+      let uploadRes;
+      if (coverImage)
+        uploadRes = await uploadToCloudinary(coverImage);
       await createPlaylist({
         playListName: playlistName,
         description: playlistDescription,
@@ -62,6 +59,21 @@ function LibraryPage() {
       modal.current?.dismiss();
     } catch (error) {
       console.log('Error creating playlist:', error);
+    } finally {
+      setIsLoading(true);
+    }
+  }
+
+  const handleDeletePlayList = async (playlistId: number) => {
+    try {
+      setIsLoading(true);
+      const res = await deletePlayList(playlistId);
+      console.log('Delete playlist response:', res);
+      getPlaylistsData();
+    } catch (error) {
+      console.error('Error deleting playlist:', error);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -87,19 +99,27 @@ function LibraryPage() {
         <div className="mt-2">
           <IonLabel className="text-lg font-semibold">Playlists</IonLabel>
           <div className="flex flex-col gap-3 mt-4">
-            {
-              playlists.length ? playlists?.map((item) => (
-                <LibraryCard
-                  key={item.id}
-                  id={item.id}
-                  title={item.name}
-                  subTitle={item.description || ''}
-                  imgUrl={item.coverImageUrl || PlayListDefault}
-                />
-              )) : (
-                <IonButton shape="round" className="my-6" onClick={openModal}>Create a playlist</IonButton>
-              )
-            }
+              {
+                playlists.length ? playlists?.map((item) => (
+                <IonItemSliding>
+                  <IonItem>
+                    <LibraryCard
+                      key={item.id}
+                      id={item.id}
+                      title={item.name}
+                      subTitle={item.description || ''}
+                      imgUrl={item.coverImageUrl || PlayListDefault}
+                    />
+                  </IonItem>
+                  <IonItemOptions>
+                    <IonItemOption onClick={() => handleDeletePlayList(item.id)} color="danger">Delete</IonItemOption>
+                  </IonItemOptions>
+                </IonItemSliding>
+                )) : (
+                  <IonButton shape="round" className="my-6" onClick={openModal}>Create a playlist</IonButton>
+                )
+              }
+            
           </div>
         </div>
         <div className="my-2">

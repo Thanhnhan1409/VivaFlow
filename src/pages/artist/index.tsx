@@ -15,6 +15,7 @@ function ArtistPage() {
   const history = useHistory();
   const { id } = useParams<{ id: string }>();
   const [artist, setArtist] = useState<Artist>();
+  const [followersCount] = useState((Math.random() * 10).toFixed(2));
 
   const { currentArtist, currentAlbumsWithArtist } = useCurrentArtistStore();
   const { setCurrentSong, setCurrentTrackId } = useSongModalStore()
@@ -74,7 +75,7 @@ function ArtistPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 z-100 p-6 flex flex-col gap-4 w-full">
           <div className="text-2xl bold">{artist?.name}</div>
-          <IonLabel>{(Math.random() * 10).toFixed(2)} M Likes</IonLabel>
+          <IonLabel>{followersCount} M Likes</IonLabel>
           <div className="flex items-center gap-4 ion-justify-content-evenly">
             <IonButton
               shape="round"
@@ -82,7 +83,9 @@ function ArtistPage() {
               onClick={handleFollow}
             >{followedArtists.some(artist => artist.id === Number(id))? 'Unfollow' : 'Follow'}
             </IonButton>
-            <IonButton shape="round" fill="outline" type="button" className="text-white flex-1">Play</IonButton>
+            <IonButton onMouseDown={handlePlayOrPause} shape="round" fill="outline" type="button" className="text-white flex-1"
+            > {isPlay && isChoose ? 'Pause' : 'Play'}
+            </IonButton>
           </div>  
         </div>
       </div>
@@ -97,13 +100,6 @@ function ArtistPage() {
         </div>
         <div className="flex items-center justify-between my-2 w-full">
           <IonLabel className="text-lg font-semibold">Songs</IonLabel>
-          <div className="flex items-center gap-4" onMouseDown={handlePlayOrPause}>
-          {isPlay && isChoose ? (
-            <IonIcon icon={pauseCircle} className="text-4xl cursor-pointer text-white" />
-            ) : (
-              <IonIcon icon={playCircle} className="text-4xl cursor-pointer text-white" />
-            )}
-          </div>
         </div>
         <div className="flex flex-col">
           {

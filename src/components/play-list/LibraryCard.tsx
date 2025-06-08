@@ -46,7 +46,7 @@ function LibraryCard({id, title, subTitle = '', imgUrl}: IProps) {
         className="w-[70px] h-[70px] object-cover rounded-lg"
       />
       <div>
-        <p className="text-lg">{ title || 'R&B Playlist'}</p>
+        <p className="text-lg text-white">{ title || 'R&B Playlist'}</p>
         <p className="text-sm text-[#a5a5a5]">{subTitle}</p>
       </div>
     </div>

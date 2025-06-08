@@ -7,3 +7,7 @@
 :root {
     --ion-color-primary: #892FE0;
 }
+
+ion-item {
+  --background: inherit;
+}
