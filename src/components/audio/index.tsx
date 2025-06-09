@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IonIcon, IonRange } from '@ionic/react'; // Import IonRange
-import { pauseCircle, playCircle, playSkipBack, playSkipForward, reload, repeatOutline, shuffle } from 'ionicons/icons';
+import { pauseCircle, playCircle, playSkipBack, playSkipForward, repeatOutline } from 'ionicons/icons';
 import { useSongModalStore } from '@/store/song.store';
 import { useRecommendationSystemStore } from '@/store/recommendationSystem.store';
 import { useNextSongListStore } from '@/store/nextSongList.store';
 import { usePlaySongStore } from '@/store/playSong.store';
+import { getTrackUrl } from '@/utils';
 
 interface IAudioPlayerProps {
   audioUrl?: string;
@@ -67,7 +68,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
     const handleEnded = () => {
       setCurrentTime(0);
       if (!isRepeat) {
-        let currentList = [...nextSongList];
+        const currentList = [...nextSongList];
         const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
         let nextIndex = currentIndex + 1;
         
@@ -75,12 +76,12 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
           nextIndex = 0;
         }
         
-        currentList[nextIndex]?.id &&  localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
+        if (currentList[nextIndex]?.id) localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
         setCurrentSong(currentList[nextIndex]);
         setIsPlay(true);
         setIsPlaying(true);
         // localStorage.setItem('isPlaying', JSON.stringify(true));
-        audioRef.current.src = currentList[nextIndex]?.fullUrl || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
+        audioRef.current.src = getTrackUrl(currentList[nextIndex]?.fullUrl, currentList[nextIndex]?.previewAudioUrl) || 'https://p.scdn.co/mp3-preview/a486f197db560b9bd65a165b84fc320d338c0c7f?cid=9782dc6ae1554dd3a7fb7d5411b1446d';
       }
       audioRef.current.load();
       audioRef.current.play();
@@ -116,7 +117,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
     }
   }, [currentTrackId])
   const changeSong = (number: number) => {
-    let currentList = [...nextSongList, ...recommendedTracks];
+    const currentList = [...nextSongList, ...recommendedTracks];
     const currentIndex = currentList.findIndex(track => track.id === currentSong.id);
     let index = currentIndex + number;
 
@@ -124,7 +125,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
       index = currentList.length - 1;
     }
 
-    currentList[index]?.id && localStorage.setItem('currentSong', JSON.stringify(currentList[index]));
+    if (currentList[index]?.id) localStorage.setItem('currentSong', JSON.stringify(currentList[index]));
     setCurrentSong(currentList[index]);
     setCurrentTrackId(currentList[index]?.id);
     audioRef.current.src = currentList[index]?.audioUrl || '';

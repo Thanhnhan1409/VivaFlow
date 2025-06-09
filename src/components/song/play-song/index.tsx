@@ -19,6 +19,7 @@ import { Track } from '@/entities'
 import { useAuthStore } from '@/store/auth.store'
 import { useNextSongListStore } from '@/store/nextSongList.store'
 import { useHistory } from 'react-router'
+import { getTrackUrl } from '@/utils'
 
 function PlaySongItemModal() {
   // const [isScrolled, ] = React.useState<boolean>(false);
@@ -157,7 +158,7 @@ function PlaySongItemModal() {
               </div>
               <div className="relative z-100 w-full h-[30px]">
                 <AudioPlayer
-                  audioUrl={currentSong?.fullUrl || currentSong?.previewAudioUrl}
+                  audioUrl={getTrackUrl(currentSong?.fullUrl, currentSong?.previewAudioUrl)}
                   // isPlaying={isPlaying}
                   // setIsPlaying={setIsPlaying}
                 />

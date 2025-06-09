@@ -22,7 +22,7 @@ import 'swiper/swiper-bundle.css';
 import '@ionic/react/css/ionic-swiper.css';
 import HomePage from './pages/home';
 import Login from './pages/auth/login/Login';
-import Register from './pages/auth/register'; 
+import Register from './pages/auth/register';
 
 import "./themes/common.css";
 import { library, playCircle, radio } from "ionicons/icons";

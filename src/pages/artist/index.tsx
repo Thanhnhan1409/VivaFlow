@@ -1,6 +1,6 @@
 import { IonButton, IonIcon, IonImg, IonLabel } from '@ionic/react'
 import { useEffect, useState } from 'react'
-import { chevronBackOutline, pauseCircle, playCircle } from 'ionicons/icons'
+import { chevronBackOutline } from 'ionicons/icons'
 import CardSongItem from '../../components/song/card-song'
 import { useHistory, useParams } from 'react-router'
 import { Artist } from '@/entities'
@@ -52,7 +52,7 @@ function ArtistPage() {
         updatedFollowedArtists = followedArtists.filter(artist => artist.id !== Number(id));
         setFollowedArtists(updatedFollowedArtists);
       } else {
-        artist?.id && (updatedFollowedArtists = [...followedArtists, artist]);
+        if (artist?.id) (updatedFollowedArtists = [...followedArtists, artist]);
         setFollowedArtists(updatedFollowedArtists);
       }
     } catch (error) {

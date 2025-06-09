@@ -1,4 +1,4 @@
-import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonImg, IonTextarea, IonItemSliding, IonItemOptions, IonItemOption } from '@ionic/react'
+import { IonAvatar, IonButton, IonIcon, IonLabel, IonContent, IonModal, IonItem, IonThumbnail, IonTextarea, IonItemSliding, IonItemOptions, IonItemOption } from '@ionic/react'
 import { addOutline, closeOutline, imagesOutline, musicalNotesOutline } from 'ionicons/icons'
 import { UserDefault, PlayListDefault } from '@/assets'
 import LibraryCard from '@/components/play-list/LibraryCard'
@@ -16,7 +16,7 @@ function LibraryPage() {
   
   const modal = useRef<HTMLIonModalElement>(null);
 
-  const [coverImage, setCoverImage] = useState<string | null>(null)
+  const [coverImage, setCoverImage] = useState<File | undefined>();
   const [playlistName, setPlaylistName] = useState("")
   const [playlistDescription, setPlaylistDescription] = useState("")
   const fileInput = useRef<HTMLInputElement>(null);
@@ -40,8 +40,8 @@ function LibraryPage() {
     modal.current?.present();
   }
 
-  const onSelectFile = () => {
-    setCoverImage(fileInput.current?.files?.[0] ? URL.createObjectURL(fileInput.current.files[0]) : '');
+  const onSelectFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCoverImage(e.target.files?.[0]);
   }
 
   const handleCreate = async () => {
@@ -60,7 +60,7 @@ function LibraryPage() {
     } catch (error) {
       console.log('Error creating playlist:', error);
     } finally {
-      setIsLoading(true);
+      setIsLoading(false);
     }
   }
 
@@ -82,7 +82,7 @@ function LibraryPage() {
   }, []);
   return (
     <div className="container bg-image h-full overflow-y-auto library-container">
-      <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-16 shadow-xl">
+      <div className="bg-image flex items-center justify-between fixed inset-x-0 top-0 p-4 pt-16 shadow-xl z-10">
         <div className="flex items-center gap-2">
           <IonAvatar class="w-[36px] h-[36px]">
             <img src={authUser.avatarImageUrl || UserDefault} alt="user" className="object-cover" />
@@ -101,10 +101,9 @@ function LibraryPage() {
           <div className="flex flex-col gap-3 mt-4">
               {
                 playlists.length ? playlists?.map((item) => (
-                <IonItemSliding>
+                <IonItemSliding key={item.id}>
                   <IonItem>
                     <LibraryCard
-                      key={item.id}
                       id={item.id}
                       title={item.name}
                       subTitle={item.description || ''}
@@ -163,7 +162,15 @@ function LibraryPage() {
                   />
                   {coverImage ? (
                     <IonThumbnail className="w-full h-full">
-                      <IonImg src={coverImage} alt="Playlist cover" className="rounded-lg object-cover" />
+                      {/* <IonImg src={coverImage} alt="Playlist cover" className="rounded-lg object-cover" /> */}
+                      <img
+                        src={
+                          coverImage ? URL.createObjectURL(coverImage) 
+                          : ''
+                        }
+                        alt="user"
+                        className="w-[120px] h-[120px] object-cover"
+                      />
                     </IonThumbnail>
                   ) : (
                     <div className="text-center">
