@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
-import { IonAlert, IonButton, IonButtons, IonContent, IonInput, IonModal, IonPage } from '@ionic/react';
+import { IonAlert, IonButton, IonButtons, IonContent, IonInput } from '@ionic/react';
 import { mainColor } from '../../../themes/constants';
-import CustomDivider from '../../../components/custom-divider';
 import { useHistory } from 'react-router';
 import { validateEmail } from '@/utils';
 import { useLoadingCommonStore } from '@/store/loading.store';
@@ -54,6 +53,7 @@ function Register() {
       await apiRegister(formData);
       const res = await apiLogin(formData);
       setToken(res.accessToken);
+      console.log('res', res);
       history.push('/pick-artists');
     } catch (error) {
       console.log(error);

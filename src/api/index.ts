@@ -1,4 +1,4 @@
-import { $get, $post, $put } from "@/utils/axios"
+import { $delete, $get, $post, $put } from "@/utils/axios"
 import { AddTrackToPlaylistDto, FindManyTrackQueryDto, LoginDto, PlayListDTO, RegisterDto, UpdateUserDto } from "./req.dto"
 import { LoginRespDto, PlaylistWithForeign, RecommendationRespDto } from "./res.dto"
 import { Album, Artist, FindManyArtistQueryDto, Lyrics, Pivot_UserFavouriteTrack, Playlist, ResponseData, Track, User } from "@/entities"
@@ -65,6 +65,10 @@ export async function getTracksInAlbum(albumId: number) {
 
 export async function getTracksInPlayList(playlistId: number) {
     return $get<Track[]>(`/playlist/${playlistId}/tracks`).then((resp) => resp.data)
+}
+
+export async function deletePlayList(playlistId: number) {
+    return $delete<Playlist>(`/playlist/${playlistId}`).then((resp) => resp.data)
 }
 
 export async function getGeneralRecommendationTracks() {

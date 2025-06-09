@@ -76,7 +76,7 @@ function UserProfile() {
         </div>
       </div> */}
       <div className="px-[20px] pt-6">
-        <IonLabel className="bold text-xl">Liked</IonLabel>
+        <IonLabel className="bold text-xl">Liked songs</IonLabel>
         <div className="w-full flex flex-col max-h-100 items-start overflow-y-auto gap-2 w-full mt-4">
           {
             likedTracks?.length === 0 ? (

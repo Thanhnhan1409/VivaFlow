@@ -25,7 +25,7 @@ import Login from './pages/auth/login/Login';
 import Register from './pages/auth/register';
 
 import "./themes/common.css";
-import { library, playCircle, radio, search } from "ionicons/icons";
+import { library, playCircle, radio } from "ionicons/icons";
 import DisplaySong from "./components/song/display-song";
 import PlayListPage from "./pages/play-list";
 import LibraryPage from "./pages/library";
@@ -56,6 +56,8 @@ function App() {
         <IonTabs>
           <IonRouterOutlet>
             <Redirect exact path="/" to="/home" />
+            {/* <Route path="/home" render={() => <HomePage />} exact={true} /> */}
+
             <PrivateRoute path="/home" component={HomePage} exact={true} />
             <PrivateRoute path="/playlist/:id" component={PlayListPage} exact={true} />
             <PrivateRoute path="/album/:id" component={AlbumPage} exact={true} />
