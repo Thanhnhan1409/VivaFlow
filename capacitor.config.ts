@@ -4,7 +4,16 @@ const config: CapacitorConfig = {
   appId: 'io.ionic.starter',
   appName: 'VivaFlow',
   webDir: 'dist',
-
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 300,
+      launchAutoHide: true,
+      androidSplashResourceName: "splash",
+      backgroundColor: "#B916F3",
+      splashFullScreen: true,
+      splashImmersive: true
+    }
+  },
   server: {
     androidScheme: "http",
     cleartext: true,

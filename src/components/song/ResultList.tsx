@@ -14,11 +14,11 @@ function ResultList(props: IResultListProps) {
   return (
     <div onClick={handleClick}>
       <div
-        className={`fixed inset-0 bg-image z-10 pt-38 transition-all duration-500 delay-100 ease-in-out
+        className={`fixed overflow-hidden inset-0 bg-image z-10 pt-38 transition-all duration-500 delay-100 ease-in-out
         transform ${isShow ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}
         `}
       >
-        <div className="ion-padding">
+        <div className="ion-padding overflow-y-auto h-full">
           {resultList.map((song) => {
             if (playListId) {
               return <AddPlayListCard key={song.id} song={song} playlistId={playListId} />
