@@ -204,7 +204,7 @@ function HomePage() {
         <p className="text-sm text-[#A5A5A5]">What do you feel like today?</p>
       </div>
       <div className={`absolute left-0 right-0 transition-all duration-500 px-2 z-30 ${
-          focused ? 'top-10' : 'top-[155px] -translate-y-1/2'
+          focused ? 'top-16' : 'top-[155px] -translate-y-1/2'
         }`}
       >
         <div className="relative" ref={searchRef}>
