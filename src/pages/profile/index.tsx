@@ -9,12 +9,15 @@ import { Preferences } from '@capacitor/preferences'
 import { useAuthStore } from '@/store/auth.store'
 import { getFavoriteTracks } from '@/api'
 import { useFollowedArtistStore } from '@/store/followedArtist.store'
+import { useLoadingCommonStore } from '@/store/loading.store'
 
 function UserProfile() {
   const { authUser } = useAuthStore();
   const [likedTracks, setLikedTracks] = useState<Pivot_UserFavouriteTrack[]>([]);
   const modalRef = useRef<HTMLIonModalElement>(null);
   const { artists } = useFollowedArtistStore();
+  const { setIsLoading } = useLoadingCommonStore();
+
   const handleOpenModal = () => {
     modalRef.current?.present();
   }
@@ -26,10 +29,13 @@ function UserProfile() {
 
   const getFavoriteTracksData = async () => {
     try {
+      setIsLoading(true);
       const res = await getFavoriteTracks();
       setLikedTracks(res);
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLoading(false);
     }
   }
 

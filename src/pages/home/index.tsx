@@ -40,12 +40,12 @@ function HomePage() {
   
   const history = useHistory()
 
+  const searchQueryRef = useRef<HTMLIonSearchbarElement>(null);
   const searchRef = useRef<HTMLDivElement | null>(null);
   const [pagination, setPagination] = useState({
     pageNumber: 1,
     pageSize: 20
   });
-  const [hasMore, setHasMore] = useState<boolean>(true);
   const [focused, setFocused] = useState<boolean>(false);
   const [searchType, setSearchType] = useState<string>('name');
 
@@ -128,6 +128,7 @@ function HomePage() {
         setCurrentSong((trackRes?.data[0] as Track) || null);
         setCurrentTrackId((trackRes?.data[0] as Track)?.id || -1);
       }
+      setNextSongList(trackRes?.data as Track[]);
     } catch (error) {
       console.log(error);
     }
@@ -137,7 +138,7 @@ function HomePage() {
       const playlistRes = await getPlaylistDetail(id);
       setCurrentPlayList(playlistRes);
       const tracksRes = await getTracksByPlayListWithForeign(Number(id));
-      let trackLists: Track[] = [];
+      const trackLists: Track[] = [];
       tracksRes.playlist_track_links?.forEach((link: Pivot_PlaylistTrackLink) => {
         if(link.track && !trackLists.some((track) => track.id === link.track?.id)) {
           trackLists.push(link.track);
@@ -185,10 +186,6 @@ function HomePage() {
       document.removeEventListener('mousedown', handleClickOutside as unknown as EventListener);
     };
   }, []);
-
-  useEffect(() => {
-    initData();
-  }, []);
   useEffect(() => {
     if(searchType === 'name') {
       getTracksData();
@@ -196,8 +193,11 @@ function HomePage() {
       getTracksByLyrics();
     }
   }, [searchText, pagination.pageNumber, pagination.pageSize]);
+  useEffect(() => {
+    initData();
+  }, []);
   return (
-    <div className="container bg-home-image home-container relative">
+    <div className={`container bg-home-image home-container relative ${ focused ? 'overflow-hidden': 'overflow-y-auto'}`}>
       {/* <CardSongItem /> */}
       <div className="flex flex-col gap-2">
         <p className="text-xl font-bold">Welcome back!</p>
@@ -209,9 +209,10 @@ function HomePage() {
       >
         <div className="relative" ref={searchRef}>
           <CustomSearchInput
+            ref={searchQueryRef}
             placeholder="Search for songs"
             onFocus={() => setFocused(true)}
-            onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
+            onIonChange={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
           />
           {focused &&
             <div className="search-options-container absolute left-0 right-0 ">

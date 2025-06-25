@@ -28,12 +28,15 @@ function LibraryPage() {
 
   const getPlaylistsData = async () => {
     try {
+      setIsLoading(true);
       const [playListsRes, ] = await Promise.all([
         getMyPlaylists()
       ]) 
       setPlaylists(playListsRes);
     } catch (error) {
       console.log(error);
+    } finally {
+      setIsLoading(false);
     }
   }
   const openModal = () => {
@@ -189,7 +192,7 @@ function LibraryPage() {
                   <IonItem className="rounded-lg bg-white/10 backdrop-blur-sm border-0">
                     <IonTextarea
                       value={playlistName}
-                      onIonInput={(e) => setPlaylistName(e.detail.value!)}
+                      onIonChange={(e) => setPlaylistName(e.detail.value!)}
                       placeholder="Your name Playlist"
                       rows={1}
                       maxlength={50}
@@ -205,7 +208,7 @@ function LibraryPage() {
                   <IonItem className="rounded-lg bg-white/10 backdrop-blur-sm border-0">
                     <IonTextarea
                       value={playlistDescription}
-                      onIonInput={(e) => setPlaylistDescription(e.detail.value!)}
+                      onIonChange={(e) => setPlaylistDescription(e.detail.value!)}
                       placeholder="Describe your playlist..."
                       rows={3}
                       maxlength={200}

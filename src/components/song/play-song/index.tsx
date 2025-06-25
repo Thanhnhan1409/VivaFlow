@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './style.scss'
 import {SongDefault} from '@/assets'
 import { IonContent, IonIcon, IonModal } from '@ionic/react'
@@ -20,10 +20,11 @@ import { useAuthStore } from '@/store/auth.store'
 import { useNextSongListStore } from '@/store/nextSongList.store'
 import { useHistory } from 'react-router'
 import { getTrackUrl } from '@/utils'
+import { Swiper as SwiperClass } from 'swiper/types';
 
 function PlaySongItemModal() {
-  // const [isScrolled, ] = React.useState<boolean>(false);
-  const [currentSlide, setCurrentSlide] = React.useState<number>(0);
+  // const [isScrolled, ] = useState<boolean>(false);
+  const [currentSlide, setCurrentSlide] = useState<number>(0);
 
   const { signedIn } = useAuthStore();
   const {setCurrentSong, setCurrentLyrics} = useSongModalStore();
@@ -34,17 +35,18 @@ function PlaySongItemModal() {
   const { setRecommendedTracks, recommendedTracks } = useRecommendationSystemStore();
   const { nextSongList, setNextSongList } = useNextSongListStore();
 
-  const [relatedSongs, setRelatedSongs] = React.useState<Track[]>([]);
+  const [relatedSongs, setRelatedSongs] = useState<Track[]>([]);
   const param = useHistory();
-  const [location, setLocation] = React.useState<string>(param.location.pathname);
+  const [location, setLocation] = useState<string>(param.location.pathname);
+  const swiperRef = useRef<SwiperClass | null>(null);
 
   const onCloseModal = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
     document.getElementById('modalSong')?.style.setProperty('visibility', 'hidden');
-    setCurrentSlide(0);
+    swiperRef.current?.slideTo(0);
   }
 
-  const handleHeartClick = async (e: React.MouseEvent) => {
+  const handleHeartClick = async (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     try {
@@ -84,13 +86,14 @@ function PlaySongItemModal() {
     getRecommendList();
   }, [listenedTracks]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setRelatedSongs(nextSongList);
   }, [nextSongList]);
 
   const handleChangeSong = async (id: number) => {
     setListenedTracks();
-
+    console.log('hhhhh');
+    
     try {
       if(!Boolean(id) || !signedIn()) return;
       const [trackRes, lyricRes] = await Promise.all([
@@ -107,11 +110,13 @@ function PlaySongItemModal() {
     }
   }
 
-  React.useEffect(() => {
+  useEffect(() => {
+    console.log(3);
+    
     handleChangeSong(currentTrackId);
   }, [currentTrackId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     setLocation(param.location.pathname);
   }, [param.location.pathname]);
 
@@ -122,7 +127,7 @@ function PlaySongItemModal() {
           className="play-song-header flex justify-between mb-4 z-10 pt-16 w-full fixed top-0 left-0 right-0 px-4 pb-3 transition-all duration-300 text-white"
         >
           <IonIcon
-            className="text-lg cursor-pointer"
+            className="text-xl cursor-pointer px-2 min-w-[36px]"
             icon={chevronBackOutline}
             onClick={onCloseModal}
           />
@@ -132,6 +137,7 @@ function PlaySongItemModal() {
           <span />
         </div>
         <Swiper
+          onSwiper={(swiper) => (swiperRef.current = swiper)}
           loop={false}
           autoplay={false}
           scrollbar={false}
@@ -146,14 +152,14 @@ function PlaySongItemModal() {
                 <img className="w-full rounded-lg object-cover" src={currentSong?.coverImageUrl || SongDefault} alt="song" />
               </div>
               <div className="w-full flex items-center justify-between">
-                <div className="flex flex-col items-start justify-center">
+                <div className="flex flex-col items-start justify-center max-w-3/4">
                   <p className="text-lg font-bold text-start">{currentSong?.title}</p>
                   <p className="text-[#a5a5a5] text-start">{currentSong?.artistNames}</p>
                 </div>
                 <IonIcon
                   icon={!likedTrackIdList.some(id => id === currentSong?.id) ? heartOutline : heartSharp}
                   className="text-3xl cursor-pointer text-white"
-                  onClick={handleHeartClick}
+                  onClick={(e: any) => handleHeartClick(e)}
                 />
               </div>
               <div className="relative z-100 w-full h-[30px]">

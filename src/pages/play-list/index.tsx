@@ -14,6 +14,7 @@ import { useRecommendationSystemStore } from '@/store/recommendationSystem.store
 import { useCurrentPlayListStore } from '@/store/currentPlayList.store'
 import { usePlaySongStore } from '@/store/playSong.store'
 import { useSongModalStore } from '@/store/song.store'
+import { useNextSongListStore } from '@/store/nextSongList.store'
 
 function PlayListPage() {
   const history = useHistory();
@@ -22,7 +23,7 @@ function PlayListPage() {
   const { recommendedTracks } = useRecommendationSystemStore();
   const { isPlay, setIsPlay } = usePlaySongStore();
   const { setCurrentSong, setCurrentTrackId } = useSongModalStore()
-
+  const { setNextSongList } = useNextSongListStore();
 
   const [pagination, setPagination] = useState({
     pageNumber: 1,
@@ -117,7 +118,8 @@ function PlayListPage() {
   }
 
   useEffect(() => {
-    setPlaylistTracks(currentPlayListWithTracks)
+    setPlaylistTracks(currentPlayListWithTracks);
+    
   }, [currentPlayListWithTracks]);
 
   useEffect(() => {
@@ -140,6 +142,7 @@ function PlayListPage() {
 
   useEffect(() => {
     setPlaylistTracks(currentPlayListWithTracks);
+    setNextSongList(currentPlayListWithTracks);
   }, [currentPlayListWithTracks.length]);
 
   return (
@@ -147,7 +150,6 @@ function PlayListPage() {
       <div className="text-white pt-4 h-full overflow-y-auto">
         <div className="flex items-center justify-between bg-header h-[140px] fixed top-0 left-0 right-0 z-10 px-4 pb-2 pt-8">  
           <IonIcon icon={chevronBackOutline} className="text-xl" onMouseDown={goBack}/>
-          <IonIcon icon={ellipsisHorizontalOutline} className="text-xl" onMouseDown={goBack}/>
         </div>
         <div className="mt-30">
           <div className="w-full p-4 flex justify-center">
@@ -212,7 +214,7 @@ function PlayListPage() {
             <div className="relative" ref={searchRef}>
               <CustomSearchInput
                 placeholder="Search for songs"
-                onIonInput={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
+                onIonChange={debounce((event: Event) => setSearchText((event.target as HTMLInputElement).value), 300)}
               />
               {isOpen &&
                 <div className="search-options-container absolute left-0 right-0 ">
