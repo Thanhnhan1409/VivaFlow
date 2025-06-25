@@ -78,6 +78,7 @@ const AudioPlayer: React.FC<IAudioPlayerProps> = ({audioUrl}: IAudioPlayerProps)
         
         if (currentList[nextIndex]?.id) localStorage.setItem('currentSong', JSON.stringify(currentList[nextIndex]));
         setCurrentSong(currentList[nextIndex]);
+        setCurrentTrackId(currentList[nextIndex]?.id);
         setIsPlay(true);
         setIsPlaying(true);
         // localStorage.setItem('isPlaying', JSON.stringify(true));

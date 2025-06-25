@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './Login.scss';
-import { IonAlert, IonButton, IonButtons, IonIcon, IonInput } from '@ionic/react';
+import { IonAlert, IonButton, IonButtons, IonInput } from '@ionic/react';
 // import CustomIonInput from '../../../components/custom-input';
 import { mainColor } from '@/themes/constants';
 import { useHistory } from 'react-router';
@@ -22,17 +22,31 @@ function Login() {
     password: ''
   });
   const [isOpenAlert, setIsOpenAlert] = useState(false);
+  const emailInputRef = useRef<HTMLIonInputElement>(null);
+  const passwordInputRef = useRef<HTMLIonInputElement>(null);
+
+  const { setIsLoading } = useLoadingCommonStore();
 
   const { setToken } = useAuthStore();
 
   const handleClick = () => {
     history.push('/register');
   }
-  const { setIsLoading } = useLoadingCommonStore();
+    const dismissKeyboard = () => {
+    emailInputRef.current?.getInputElement().then((input) => input.blur());
+    passwordInputRef.current?.getInputElement().then((input) => input.blur());
+  };
+
   const onSubmit = async () => {
     try {
+      dismissKeyboard();
       setIsLoading(true);
-      if (!isValidEmail || !isValidPass) return;
+      if (!isValidEmail || !isValidPass || !loginData.email || !loginData.password) {
+        setIsTouched(true);
+        if (!loginData.email) setIsValidEmail(false);
+        if (!loginData.password) setIsValidPass(false);
+        return;
+      };
       const res = await apiLogin(loginData);
       setToken(res.accessToken);
       if(res.firstLogin) {
@@ -55,7 +69,11 @@ function Login() {
     setIsTouched(true);
   
     if (value === '') {
-      field === 'email' ? setIsValidEmail(undefined) : setIsValidPass(undefined);
+      if (field === 'email') {
+      setIsValidEmail(undefined);
+      } else {
+      setIsValidPass(undefined);
+      }
       return;
     }
     setIsValidPass(true);
@@ -78,6 +96,7 @@ function Login() {
         <form className="login-form flex flex-col gap-8">
           <div className='flex flex-col gap-4'>
             <IonInput
+              ref={emailInputRef}
               label="Email"
               type="email"
               errorText="Invalid email"
@@ -86,6 +105,7 @@ function Login() {
               className={`${isValidEmail && 'ion-valid'} ${isValidEmail === false && 'ion-invalid'} ${isTouched && 'ion-touched'} auth-input`}
             />
             <IonInput
+              ref={passwordInputRef}
               label="Password"
               type="password"
               errorText="Password must not be empty"

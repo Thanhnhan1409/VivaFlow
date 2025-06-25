@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Logo from '../../../assets/icons/logo.svg';
 import './style.scss';
 import { IonAlert, IonButton, IonButtons, IonContent, IonInput } from '@ionic/react';
@@ -37,17 +37,43 @@ function Register() {
     }
   );
 
+  const emailRef = useRef<HTMLIonInputElement>(null);
+  const firstNameRef = useRef<HTMLIonInputElement>(null);
+  const lastNameRef = useRef<HTMLIonInputElement>(null);
+  const usernameRef = useRef<HTMLIonInputElement>(null);
+  const passwordRef = useRef<HTMLIonInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLIonInputElement>(null);
+
   const getInputClass = (field: ValidateType) =>
     `${valid[field] ? 'ion-valid' : valid[field] === false ? 'ion-invalid' : ''} ${isTouched ? 'ion-touched' : ''}`;
   
   const handleClick = () => {
     history.push("/login")
   }
+
+  const dismissKeyboard = () => {
+    emailRef.current?.getInputElement().then(i => i.blur());
+    firstNameRef.current?.getInputElement().then(i => i.blur());
+    lastNameRef.current?.getInputElement().then(i => i.blur());
+    usernameRef.current?.getInputElement().then(i => i.blur());
+    passwordRef.current?.getInputElement().then(i => i.blur());
+    confirmPasswordRef.current?.getInputElement().then(i => i.blur());
+  }
   const onSubmit = async () => {
     try {
+      dismissKeyboard();
       setIsLoading(true);
       const hasInvalid = Object.entries(valid).some(([_, value]) => value === false || value === undefined);
       if (hasInvalid) {
+        setIsTouched(true);
+        const fields: ValidateType[] = ['email', 'username', 'firstName', 'lastName', 'password'];
+        setValid(prev => {
+          const updated = { ...prev };
+          fields.forEach(field => {
+        if (!formData[field]) updated[field] = false;
+          });
+          return updated;
+        });
         return;
       }
       await apiRegister(formData);
@@ -104,6 +130,7 @@ function Register() {
         <form className="login-form flex flex-col gap-8 mt-20">
           <div className="flex flex-col gap-4">
             <IonInput
+              ref={emailRef}
               label="Email"
               type="email"
               errorText="Invalid email"
@@ -112,6 +139,7 @@ function Register() {
               className={getInputClass('email')}
             />
             <IonInput
+              ref={firstNameRef}
               label="First name"
               errorText="Invalid first name"
               labelPlacement="floating"
@@ -119,6 +147,7 @@ function Register() {
               className={getInputClass('firstName')}
             />
             <IonInput
+              ref={lastNameRef}
               label="Last name"
               errorText="Invalid last name"
               labelPlacement="floating"
@@ -126,6 +155,7 @@ function Register() {
               className={getInputClass('lastName')}
             />
             <IonInput
+              ref={usernameRef}
               label="User name"
               errorText="Invalid username"
               labelPlacement="floating"
@@ -133,6 +163,7 @@ function Register() {
               className={getInputClass('username')}
             />
             <IonInput
+              ref={passwordRef}
               label="Password"
               type="password"
               errorText="Password must be at least 8 characters"
@@ -141,6 +172,7 @@ function Register() {
               className={getInputClass('password')}
             />
             <IonInput
+              ref={confirmPasswordRef}
               label="Confirm Password"
               type="password"
               errorText="Password does not match"

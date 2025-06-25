@@ -1,14 +1,20 @@
-import { JSX } from "@ionic/core"
-import { IonSearchbar } from "@ionic/react"
-import { HTMLAttributes } from "react"
+import { JSX } from "@ionic/core";
+import { IonSearchbar } from "@ionic/react";
+import { HTMLAttributes, forwardRef } from "react";
 
-type IonInputProps = JSX.IonSearchbar  &
-    Omit<HTMLAttributes<HTMLIonSearchbarElement>, "styles">
+type IonSearchbarProps = JSX.IonSearchbar &
+  Omit<HTMLAttributes<HTMLIonSearchbarElement>, "style">;
 
-function CustomSearchInput(props: IonInputProps) {
-  return (
-    <IonSearchbar {...props} className={`custom-search-input ${props.className}`}/>
-  )
-}
+const CustomSearchInput = forwardRef<HTMLIonSearchbarElement, IonSearchbarProps>(
+  (props, ref) => {
+    return (
+      <IonSearchbar
+        {...props}
+        ref={ref}
+        className={`custom-search-input ${props.className ?? ""}`.trim()}
+      />
+    );
+  }
+);
 
-export default CustomSearchInput
+export default CustomSearchInput;

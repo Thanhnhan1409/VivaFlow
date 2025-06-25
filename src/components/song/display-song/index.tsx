@@ -10,7 +10,7 @@ import { useLikedSongStore } from '@/store/likedSong.store';
 import { usePlaySongStore } from '@/store/playSong.store';
 
 function DisplaySong() {
-  const { currentSong, setIsOpenSongModal, currentTrackId, setCurrentTrackId } = useSongModalStore();
+  const { currentSong, setIsOpenSongModal, currentTrackId } = useSongModalStore();
   const { likedTrackIdList, setLikedTrackIdList } = useLikedSongStore();
   const { isPlay, setIsPlay } = usePlaySongStore();
 
@@ -57,9 +57,8 @@ function DisplaySong() {
       console.log('2');
       const songData = JSON.parse(localSong);
       setCurrentSong(songData);
-      setCurrentTrackId(songData.id);
     }
-  }, [currentTrackId])
+  }, [currentTrackId, currentSong?.id ])
 
   // useEffect(() => {
   //   setIsPlaying(localStorage.getItem('isPlaying') === 'true' || false);
